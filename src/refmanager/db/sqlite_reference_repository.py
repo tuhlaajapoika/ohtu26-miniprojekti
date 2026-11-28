@@ -3,7 +3,8 @@ import uuid
 from pathlib import Path
 
 from refmanager.config import PROJECT_ROOT
-from refmanager.db.initialize_database import create_tables, table_exists
+from refmanager.db.database_migrator import DatabaseMigrator
+from refmanager.db.initialize_database import create_tables
 from refmanager.db.schema import (
     DELETE_REFERENCE_SQL,
     FIND_ALL_REFERENCES_SQL,
@@ -25,15 +26,7 @@ class SqliteReferenceRepository(ReferenceRepository):
         self.conn = sqlite3.connect(db_path)
         self.conn.row_factory = sqlite3.Row
         create_tables(self.conn)
-
-        # Remove init and use create (above) when proper program logic is implemented.
-        # Clean database is needed until we have a stable program.
-        # initialize_database(self.conn)
-
-        if not table_exists(self.conn):
-            raise sqlite3.IntegrityError(
-                "(database) 'references' table does not exist."
-            )
+        DatabaseMigrator(self.conn).migrate()
 
     def __enter__(self):
         return self
