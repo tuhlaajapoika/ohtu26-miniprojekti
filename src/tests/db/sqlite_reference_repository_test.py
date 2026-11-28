@@ -4,9 +4,11 @@ import sqlite3
 import tempfile
 import unittest
 import uuid
+from dataclasses import fields
 from unittest.mock import Mock, patch
 
 from refmanager.config import DATABASE_FILE_TESTS
+from refmanager.db.initialize_database import create_tables
 from refmanager.db.sqlite_reference_repository import SqliteReferenceRepository
 from refmanager.models.reference_dto import ReferenceDTO
 
@@ -117,6 +119,40 @@ class TestSqliteReferenceRepository(unittest.TestCase):
         found = self._repository.find_by_id(ref_id)
         assert found is not None
         self.assertEqual(found.tags, "koodi,ohjelmointi")
+
+    def test_migrates_existing_database_without_losing_references(self):
+        legacy_db_file = os.path.join(self._temp_dir, "legacy.db")
+        ref_id = uuid.uuid7()
+        legacy_connection = sqlite3.connect(legacy_db_file)
+        try:
+            create_tables(legacy_connection)
+            legacy_connection.execute(
+                """
+                INSERT INTO "references" (reference_id, type, title, author, year)
+                VALUES (?, ?, ?, ?, ?);
+                """,
+                (str(ref_id), "book", "Legacy title", "Legacy author", 2000),
+            )
+            legacy_connection.execute("PRAGMA user_version = 1")
+            legacy_connection.commit()
+        finally:
+            legacy_connection.close()
+
+        with SqliteReferenceRepository(legacy_db_file) as repository:
+            found = repository.find_by_id(ref_id)
+            version = repository.conn.execute("PRAGMA user_version").fetchone()[0]
+            columns = repository.conn.execute(
+                'PRAGMA table_info("references")'
+            ).fetchall()
+
+        self.assertIsNotNone(found)
+        assert found is not None
+        self.assertEqual(found.title, "Legacy title")
+        # Compare columns and the current attribute count of ReferenceDTO
+        self.assertEqual(len(columns), len(fields(ReferenceDTO)))
+        # tags column is found (but empty)
+        self.assertIsNone(found.tags)
+        self.assertEqual(version, 2)
 
     # Failure and rollback operations tests
 

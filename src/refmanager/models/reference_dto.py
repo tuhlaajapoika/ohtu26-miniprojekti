@@ -21,4 +21,5 @@ class ReferenceDTO:  # pylint: disable=too-many-instance-attributes
     proceedings: str = ""
     institution: str = ""
     thesis_type: str = ""
-    tags: str = ""
+    # Added via database migration, allow to be None
+    tags: str | None = ""

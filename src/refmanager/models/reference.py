@@ -13,7 +13,7 @@ class Reference:
     title: str
     author: str
     year: int
-    tags: str = ""
+    tags: str | None = ""
 
     reference_type: ClassVar[str] = "Muu"
 

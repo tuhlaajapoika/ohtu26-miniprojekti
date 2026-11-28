@@ -1,6 +1,6 @@
 from sqlite3 import Connection
 
-from refmanager.db.schema import CREATE_REFERENCES_TABLE_SQL
+from refmanager.db.schema import CREATE_BASELINE_REFERENCES_TABLE_SQL
 
 
 @staticmethod
@@ -16,10 +16,10 @@ def drop_tables(connection: Connection):
 
 @staticmethod
 def create_tables(connection: Connection):
-    """Create the "references" table in the database if it does not exist."""
+    """Create the baseline references table if it does not exist."""
     cursor = connection.cursor()
     try:
-        cursor.execute(CREATE_REFERENCES_TABLE_SQL)
+        cursor.execute(CREATE_BASELINE_REFERENCES_TABLE_SQL)
     finally:
         cursor.close()
         connection.commit()

@@ -20,8 +20,8 @@ _REFERENCE_COLUMNS = (
 _REFERENCE_COLUMN_LIST = ",\n    ".join(_REFERENCE_COLUMNS)
 
 
-# Create references table to the database
-CREATE_REFERENCES_TABLE_SQL = """
+# Create the baseline references table; later columns are added by migrations.
+CREATE_BASELINE_REFERENCES_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS "references" (
     reference_id TEXT PRIMARY KEY,
     type TEXT,
@@ -37,8 +37,7 @@ CREATE TABLE IF NOT EXISTS "references" (
     accessed_on TEXT,
     proceedings TEXT,
     institution TEXT,
-    thesis_type TEXT,
-    tags TEXT
+    thesis_type TEXT
 );
 """
 
