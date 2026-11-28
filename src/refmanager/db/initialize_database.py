@@ -27,14 +27,7 @@ def create_tables(connection: Connection):
 
 @staticmethod
 def table_exists(connection: Connection) -> bool:
-    """Check if the "references" table exists in the database.
-
-    Args:
-        connection: A SQLite database connection object.
-
-    Returns:
-        bool: True if the table exists, False otherwise.
-    """
+    """Check if the "references" table exists in the database."""
     cursor = connection.cursor()
     try:
         row = cursor.execute(
