@@ -5,6 +5,7 @@ from refmanager.services.reference_dto_formatter import format_reference_dto
 NO_REFERENCES_MESSAGE = (
     "Ei tallennettuja viitteitä. Lisää viite komennolla: refmanager new"
 )
+NO_MATCHES_MESSAGE = "Hakuehtoja vastaavia viitteitä ei löytynyt."
 
 
 def sort_references(references):
@@ -15,17 +16,28 @@ def sort_references(references):
     )
 
 
-def list_references(repository, io, formatter=format_reference_dto):
-    """Write all references to io in sorted order, one per line.
-
-    Writes a message instead if there are no references.
+def list_references(repository, io, formatter=format_reference_dto, filters=None):
+    """Write references to io in sorted order, one per line.
+    If filters are given, only matching references are written. + error handling. 
     """
     references = repository.find_all()
     if not references:
         io.write(NO_REFERENCES_MESSAGE)
         return
+    if filters:
+        references = filter_references(references, **filters)
+        if not references:
+            io.write(NO_MATCHES_MESSAGE)
+            return
     for ref in sort_references(references):
         io.write(formatter(ref))
+
+
+def _blank_to_none(text):
+    """Return None for empty text"""
+    if text is None or not text.strip():
+        return None
+    return text.strip()
 
 
 def _matches_publication(ref, publication):
@@ -38,8 +50,10 @@ def _matches_publication(ref, publication):
 def filter_references(references, author=None, year=None, publication=None):
     """Return references matching all given filters.
     Author and publication are case-insensitive partial matches, year is an
-    exact match.
+    exact match. A filter that is None or blank is not applied.
     """
+    author = _blank_to_none(author)
+    publication = _blank_to_none(publication)
     result = []
     for ref in references:
         if author is not None and author.lower() not in ref.author.lower():

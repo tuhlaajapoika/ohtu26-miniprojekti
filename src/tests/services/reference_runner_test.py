@@ -1,5 +1,6 @@
 import unittest
 import uuid
+from dataclasses import replace
 
 from refmanager.exceptions import UserQuitException
 from refmanager.models.reference_dto import ReferenceDTO
@@ -133,3 +134,32 @@ class TestDeleteReference(unittest.TestCase):
 
         self.assertEqual(repository.delete_ids, [])
         self.assertIn("Virheellinen valinta.", io.outputs)
+
+
+class TestListCommand(unittest.TestCase):
+    def setUp(self):
+        self.repository = FakeRepository(
+            [
+                replace(make_ref(1, "Clean Code"), author="Robert C. Martin"),
+                replace(
+                    make_ref(2, "Extreme Programming Explained"), author="Kent Beck"
+                ),
+            ]
+        )
+        self.io = FakeIO([])
+        self.runner = ReferenceRunner(self.repository, self.io)
+
+    def test_list_without_filters_writes_all_references(self):
+        self.runner.run("list")
+        self.assertEqual(len(self.io.outputs), 2)
+
+    def test_list_with_filters_writes_only_matching_references(self):
+        self.runner.run("list", filters={"author": "beck"})
+        self.assertEqual(len(self.io.outputs), 1)
+        self.assertIn("Extreme Programming Explained", self.io.outputs[0])
+
+    def test_list_with_no_matches_writes_no_matches_message(self):
+        self.runner.run("list", filters={"author": "Knuth"})
+        self.assertEqual(
+            self.io.outputs, ["Hakuehtoja vastaavia viitteitä ei löytynyt."]
+        )

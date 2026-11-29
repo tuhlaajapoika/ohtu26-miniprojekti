@@ -148,6 +148,22 @@ class TestApp(unittest.TestCase):
             self._io.outputs, ["[Kirja]: Martin. Clean Code. Prentice Hall, 2008"]
         )
 
+    def test_running_command_list_passes_filters_to_listing(self):
+        _reference = SimpleNamespace(
+            ref_id=1,
+            ref_type="Kirja",
+            author="Martin",
+            year=2008,
+            title="Clean Code",
+            publisher="Prentice Hall",
+        )
+        _repository = SimpleNamespace(find_all=lambda: [_reference])
+        _app = App(ref_repository=_repository, io=self._io)
+        _app.run(command="list", filters={"year": 1999})
+        self.assertEqual(
+            self._io.outputs, ["Hakuehtoja vastaavia viitteitä ei löytynyt."]
+        )
+
     def test_running_command_export_returns_not_implemented(self):
         self._app.run(command="export", export_path="test_references.bib")
         self.assertEqual(

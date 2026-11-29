@@ -92,6 +92,49 @@ class TestListReferences(unittest.TestCase):
             ["Ei tallennettuja viitteitä. Lisää viite komennolla: refmanager new"],
         )
 
+    def test_writes_only_references_matching_filters_in_order(self):
+        io = StubIO()
+        repo = FakeRepository(
+            [
+                make_ref(1, "Martin Fowler", 2018, "Refactoring"),
+                make_ref(2, "Kent Beck", 1999, "Extreme Programming Explained"),
+                make_ref(3, "Robert C. Martin", 2008, "Clean Code"),
+            ]
+        )
+        list_references(repo, io, filters={"author": "martin"})
+        self.assertEqual(
+            io.outputs,
+            [
+                "[Kirja]: Martin Fowler. Refactoring. 2018",
+                "[Kirja]: Robert C. Martin. Clean Code. 2008",
+            ],
+        )
+
+    def test_no_matching_references_writes_no_matches_message(self):
+        io = StubIO()
+        repo = FakeRepository([make_ref(1, "Robert C. Martin", 2008, "Clean Code")])
+        list_references(repo, io, filters={"year": 1999})
+        self.assertEqual(io.outputs, ["Hakuehtoja vastaavia viitteitä ei löytynyt."])
+
+    def test_empty_repository_with_filters_writes_no_references_message(self):
+        io = StubIO()
+        list_references(FakeRepository([]), io, filters={"author": "Martin"})
+        self.assertEqual(
+            io.outputs,
+            ["Ei tallennettuja viitteitä. Lisää viite komennolla: refmanager new"],
+        )
+
+    def test_empty_filters_writes_all_references(self):
+        io = StubIO()
+        repo = FakeRepository(
+            [
+                make_ref(1, "Robert C. Martin", 2008, "Clean Code"),
+                make_ref(2, "Kent Beck", 1999, "Extreme Programming Explained"),
+            ]
+        )
+        list_references(repo, io, filters={})
+        self.assertEqual(len(io.outputs), 2)
+
 
 class TestFilterReferences(unittest.TestCase):
     def setUp(self):
@@ -183,3 +226,15 @@ class TestFilterReferences(unittest.TestCase):
     def test_does_not_modify_original_list(self):
         filter_references(self.refs, author="beck")
         self.assertEqual(len(self.refs), 6)
+
+    def test_blank_author_is_ignored(self):
+        result = filter_references(self.refs, author="   ")
+        self.assertEqual(self._ids(result), [1, 2, 3, 4, 5, 6])
+
+    def test_blank_publication_is_ignored(self):
+        result = filter_references(self.refs, publication="")
+        self.assertEqual(self._ids(result), [1, 2, 3, 4, 5, 6])
+
+    def test_surrounding_whitespace_in_search_is_ignored(self):
+        result = filter_references(self.refs, author="  beck ")
+        self.assertEqual(self._ids(result), [2, 4])

@@ -44,7 +44,12 @@ class ReferenceRunner:
         #    repository, BibtexReferenceExporter()
         # )
 
-    def run(self, command, export_path: str | Path = "references.bib"):
+    def run(
+        self,
+        command,
+        export_path: str | Path = "references.bib",
+        filters: dict | None = None,
+    ):
         match command:
             case "new":
                 reference = self.create_reference()
@@ -54,7 +59,10 @@ class ReferenceRunner:
                 self.delete_reference()
             case "list":
                 list_references(
-                    self.repository, self.io, formatter=format_reference_dto
+                    self.repository,
+                    self.io,
+                    formatter=format_reference_dto,
+                    filters=filters,
                 )
             case "export":
                 self.export_references(export_path)
