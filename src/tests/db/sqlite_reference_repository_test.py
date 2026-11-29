@@ -1,10 +1,10 @@
-from dataclasses import fields
 import os
 import shutil
 import sqlite3
 import tempfile
 import unittest
 import uuid
+from dataclasses import fields
 from unittest.mock import Mock, patch
 
 from refmanager.config import DATABASE_FILE_TESTS
