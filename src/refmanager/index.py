@@ -88,8 +88,11 @@ def main() -> None:
             app = App(ref_repository=repository, io=console_io)
             if args.command == "export":
                 app.run(command=args.command, export_path=args.output)
+            elif args.command == "new":
+                app.run(command=args.command, tags=args.tag)
             else:
                 app.run(command=args.command)
+
     except KeyboardInterrupt:
         console_io.write(f"{os.linesep}User interrupt captured.")
         sys.exit(130)

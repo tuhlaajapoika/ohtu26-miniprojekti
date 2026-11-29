@@ -41,6 +41,8 @@ class TestIndex(unittest.TestCase):
                         command=command,
                         export_path="references.bib",
                     )
+                elif command == "new":
+                    app.run.assert_called_once_with(command=command, tags=None)
                 else:
                     app.run.assert_called_once_with(command=command)
 
