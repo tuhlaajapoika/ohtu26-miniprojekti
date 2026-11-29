@@ -63,6 +63,7 @@ class SqliteReferenceRepository(ReferenceRepository):
                     proceedings=row["proceedings"],
                     institution=row["institution"],
                     thesis_type=row["thesis_type"],
+                    tags=row["tags"],
                 )
             return None
         finally:
@@ -91,6 +92,7 @@ class SqliteReferenceRepository(ReferenceRepository):
                         "proceedings": ref.proceedings,
                         "institution": ref.institution,
                         "thesis_type": ref.thesis_type,
+                        "tags": ref.tags,
                     },
                 )
                 # Only checks if INSERT was succesful.
@@ -124,6 +126,7 @@ class SqliteReferenceRepository(ReferenceRepository):
                     proceedings=row["proceedings"],
                     institution=row["institution"],
                     thesis_type=row["thesis_type"],
+                    tags=row["tags"],
                 )
                 for row in rows
             ]

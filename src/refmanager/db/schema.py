@@ -15,6 +15,7 @@ _REFERENCE_COLUMNS = (
     "proceedings",
     "institution",
     "thesis_type",
+    "tags",
 )
 _REFERENCE_COLUMN_LIST = ",\n    ".join(_REFERENCE_COLUMNS)
 
@@ -82,6 +83,7 @@ VALUES (
     :accessed_on,
     :proceedings,
     :institution,
-    :thesis_type
+    :thesis_type,
+    :tags
 );
 """
