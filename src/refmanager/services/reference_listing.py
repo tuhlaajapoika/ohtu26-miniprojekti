@@ -18,7 +18,7 @@ def sort_references(references):
 
 def list_references(repository, io, formatter=format_reference_dto, filters=None):
     """Write references to io in sorted order, one per line.
-    If filters are given, only matching references are written. + error handling. 
+    If filters are given, only matching references are written. + error handling.
     """
     references = repository.find_all()
     if not references:
@@ -47,16 +47,19 @@ def _matches_publication(ref, publication):
     return any(search in (field or "").lower() for field in fields)
 
 
-def filter_references(references, author=None, year=None, publication=None):
+def filter_references(references, author=None, year=None, publication=None, title=None):
     """Return references matching all given filters.
-    Author and publication are case-insensitive partial matches, year is an
-    exact match. A filter that is None or blank is not applied.
+    Author, title and publication are case-insensitive partial matches, year
+    is an exact match. A filter that is None or blank is not applied.
     """
     author = _blank_to_none(author)
+    title = _blank_to_none(title)
     publication = _blank_to_none(publication)
     result = []
     for ref in references:
         if author is not None and author.lower() not in ref.author.lower():
+            continue
+        if title is not None and title.lower() not in ref.title.lower():
             continue
         if year is not None and ref.year != year:
             continue

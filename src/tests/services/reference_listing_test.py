@@ -238,3 +238,19 @@ class TestFilterReferences(unittest.TestCase):
     def test_surrounding_whitespace_in_search_is_ignored(self):
         result = filter_references(self.refs, author="  beck ")
         self.assertEqual(self._ids(result), [2, 4])
+
+    def test_filter_by_title_partial_match(self):
+        result = filter_references(self.refs, title="extreme")
+        self.assertEqual(self._ids(result), [2, 4])
+
+    def test_filter_by_title_ignores_case(self):
+        result = filter_references(self.refs, title="CLEAN CODE")
+        self.assertEqual(self._ids(result), [1])
+
+    def test_combined_title_and_year(self):
+        result = filter_references(self.refs, title="extreme", year=1999)
+        self.assertEqual(self._ids(result), [2, 4])
+
+    def test_blank_title_is_ignored(self):
+        result = filter_references(self.refs, title="  ")
+        self.assertEqual(self._ids(result), [1, 2, 3, 4, 5, 6])
