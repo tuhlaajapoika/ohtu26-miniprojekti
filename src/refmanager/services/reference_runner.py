@@ -1,7 +1,7 @@
 import os
 import uuid
-from pathlib import Path
 
+from refmanager.config import DEFAULT_EXPORT_FILE
 from refmanager.exceptions import UserQuitException
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
@@ -34,6 +34,7 @@ EXTRA_FIELDS = {
     ],
 }
 
+
 def normalize_tags(raw: str | list[str]) -> str:
     """Turn '--tag a b' or ' a, b ,, ' into 'a,b'."""
     items = [raw] if isinstance(raw, str) else raw
@@ -53,7 +54,7 @@ class ReferenceRunner:
     def run(
         self,
         command,
-        export_path: str | Path = "references.bib",
+        export_path: str = DEFAULT_EXPORT_FILE,
         filters: dict | None = None,
         tags: list[str] | None = None,
     ):
@@ -89,7 +90,7 @@ class ReferenceRunner:
 
         self._when_deleting_reference(reference)
 
-    def export_references(self, export_path: str | Path = "references.bib"):
+    def export_references(self, export_path: str = DEFAULT_EXPORT_FILE):
         """Export article references to a BibTeX file."""
         # WIP: export, not yet in use
         # path = Path(export_path)

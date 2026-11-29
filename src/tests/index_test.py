@@ -8,6 +8,7 @@ from io import StringIO
 from unittest.mock import MagicMock, Mock, patch
 
 from refmanager import index
+from refmanager.config import DEFAULT_EXPORT_FILE
 from refmanager.exceptions import UserQuitException
 
 
@@ -53,23 +54,17 @@ class TestIndex(unittest.TestCase):
                     ref_repository=repository,
                     io=console_io,
                 )
-                if command == "export":
-                    app.run.assert_called_once_with(
-                        command=command,
-                        export_path="references.bib",
-                    )
-                elif command == "new":
-                    app.run.assert_called_once_with(command=command, tags=None)
-                elif command == "list":
-                    app.run.assert_called_once_with(
-                        command=command,
-                        filters={
-                            "author": None,
-                            "year": None,
-                            "title": None,
-                            "publication": None,
-                        },
-                    )
+                app.run.assert_called_once_with(
+                    command=command,
+                    export_path=DEFAULT_EXPORT_FILE,
+                    filters={
+                        "author": None,
+                        "year": None,
+                        "title": None,
+                        "publication": None,
+                    },
+                    tags=None,
+                )
 
     def test_tags_argument_is_a_list(self):
         command = "new"
@@ -233,12 +228,14 @@ class TestIndex(unittest.TestCase):
         )
         app.run.assert_called_once_with(
             command="list",
+            export_path=DEFAULT_EXPORT_FILE,
             filters={
                 "author": "martin",
                 "year": 2008,
                 "title": "clean",
                 "publication": "prentice",
             },
+            tags=None,
         )
 
     def test_list_accepts_short_options(self):
@@ -247,24 +244,28 @@ class TestIndex(unittest.TestCase):
         )
         app.run.assert_called_once_with(
             command="list",
+            export_path=DEFAULT_EXPORT_FILE,
             filters={
                 "author": "martin",
                 "year": 2008,
                 "title": "clean",
                 "publication": "prentice",
             },
+            tags=None,
         )
 
     def test_list_passes_only_given_filter_values(self):
         app = self._run_main_with_args("list", "-a", "beck")
         app.run.assert_called_once_with(
             command="list",
+            export_path=DEFAULT_EXPORT_FILE,
             filters={
                 "author": "beck",
                 "year": None,
                 "title": None,
                 "publication": None,
             },
+            tags=None,
         )
 
     def test_list_rejects_non_integer_year(self):

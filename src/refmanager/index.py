@@ -4,7 +4,7 @@ import sqlite3
 import sys
 
 from refmanager.app import App
-from refmanager.config import DATABASE_FILE
+from refmanager.config import DATABASE_FILE, DEFAULT_EXPORT_FILE
 from refmanager.db.sqlite_reference_repository import SqliteReferenceRepository
 from refmanager.exceptions import UserQuitException
 from refmanager.io.console_io import ConsoleIO
@@ -88,8 +88,8 @@ def main() -> None:
     export_parser.add_argument(
         "-o",
         "--output",
-        default="references.bib",
-        help="Output file path (default: references.bib)",
+        default=DEFAULT_EXPORT_FILE,
+        help=f"Output file path (default: {DEFAULT_EXPORT_FILE})",
     )
 
     # Quit ---------------------------------------------------------------------
@@ -108,20 +108,17 @@ def main() -> None:
         with SqliteReferenceRepository(db_file=DATABASE_FILE) as repository:
             # repository = SqliteReferenceRepository(db_file=DATABASE_FILE)
             app = App(ref_repository=repository, io=console_io)
-            if args.command == "export":
-                app.run(command=args.command, export_path=args.output)
-            elif args.command == "new":
-                app.run(command=args.command, tags=args.tag)
-            elif args.command == "list":
-                filters = {
-                    "author": args.author,
-                    "year": args.year,
-                    "title": args.title,
-                    "publication": args.publication,
-                }
-                app.run(command=args.command, filters=filters)
-            else:
-                app.run(command=args.command)
+            app.run(
+                command=args.command,
+                export_path=getattr(args, "output", DEFAULT_EXPORT_FILE),
+                filters={
+                    "author": getattr(args, "author", None),
+                    "year": getattr(args, "year", None),
+                    "title": getattr(args, "title", None),
+                    "publication": getattr(args, "publication", None),
+                },
+                tags=getattr(args, "tag", None),
+            )
 
     except KeyboardInterrupt:
         console_io.write(f"{os.linesep}User interrupt captured.")
