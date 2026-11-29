@@ -4,7 +4,7 @@ from pathlib import Path
 
 from refmanager.config import PROJECT_ROOT
 from refmanager.db.database_migrator import DatabaseMigrator
-from refmanager.db.initialize_database import create_tables
+from refmanager.db.initialize_database import create_tables, warm_up_database
 from refmanager.db.schema import (
     DELETE_REFERENCE_SQL,
     FIND_ALL_REFERENCES_SQL,
@@ -18,7 +18,8 @@ from refmanager.repositories.reference_repository import ReferenceRepository
 class SqliteReferenceRepository(ReferenceRepository):
     """SQLite implementation of the reference data access interface."""
 
-    def __init__(self, db_file):
+    # After asterisk allow only keyword parameters
+    def __init__(self, db_file, *, warm_up: bool = True) -> None:
         db_path = Path(db_file)
         if not db_path.is_absolute():
             db_path = PROJECT_ROOT / db_path
@@ -27,6 +28,8 @@ class SqliteReferenceRepository(ReferenceRepository):
         self.conn.row_factory = sqlite3.Row
         create_tables(self.conn)
         DatabaseMigrator(self.conn).migrate()
+        if warm_up:
+            warm_up_database(self.conn)
 
     def __enter__(self):
         return self

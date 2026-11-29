@@ -282,3 +282,18 @@ class TestIndex(unittest.TestCase):
     def test_list_passes_tags_to_app(self):
         app = self._run_main_with_args("list", "--tag", "ketterä", "scrum")
         self.assertEqual(app.run.call_args.kwargs["tags"], ["ketterä", "scrum"])
+
+    def test_export_passes_tags_to_app(self):
+        app = self._run_main_with_args("export", "--tag", "python", "export")
+        self.assertEqual(app.run.call_args.kwargs["tags"], ["python", "export"])
+        app.run.assert_called_once_with(
+            command="export",
+            export_path=DEFAULT_EXPORT_FILE,
+            filters={
+                "author": None,
+                "year": None,
+                "title": None,
+                "publication": None,
+            },
+            tags=["python", "export"],
+        )

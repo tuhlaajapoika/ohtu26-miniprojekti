@@ -1,5 +1,6 @@
-# Program's database file
+# refmanager files
 references*.db
+*.bib
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

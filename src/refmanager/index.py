@@ -106,7 +106,6 @@ def main() -> None:
     console_io = ConsoleIO()
     try:
         with SqliteReferenceRepository(db_file=DATABASE_FILE) as repository:
-            # repository = SqliteReferenceRepository(db_file=DATABASE_FILE)
             app = App(ref_repository=repository, io=console_io)
             app.run(
                 command=args.command,

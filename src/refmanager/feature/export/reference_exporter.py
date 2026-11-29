@@ -10,7 +10,6 @@ from refmanager.models.reference import Article
 from refmanager.models.reference_dto import ReferenceDTO
 
 
-# WIP: export, not yet in use
 class ReferenceExporter(Protocol):  # pylint: disable=too-few-public-methods
     """Interface for serializing references to an output format."""
 
@@ -18,7 +17,6 @@ class ReferenceExporter(Protocol):  # pylint: disable=too-few-public-methods
         """Serialize references into the provided text destination."""
 
 
-# WIP: export, not yet in use
 class BibtexReferenceExporter:
     """Serialize article references as BibTeX entries."""
 

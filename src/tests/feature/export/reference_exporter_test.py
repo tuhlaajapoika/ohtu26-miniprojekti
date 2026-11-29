@@ -2,15 +2,15 @@ import unittest
 import uuid
 from io import StringIO
 
-import bibtexparser
 from bibtexparser import entrypoint
 
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
+from refmanager.models.reference import Article, Book
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.services.reference_export_service import ReferenceExportService
 
 
-def make_reference(ref_type="article", **fields):
+def make_reference(ref_type=Article.reference_type, **fields):
     values = {
         "ref_id": uuid.uuid7(),
         "ref_type": ref_type,
@@ -83,8 +83,10 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         )
 
     def test_rejects_non_article_types(self):
-        with self.assertRaisesRegex(ValueError, "does not support type: book"):
-            self.exporter.to_entry(make_reference(ref_type="book"))
+        with self.assertRaisesRegex(
+            ValueError, f"does not support type: {Book.reference_type}"
+        ):
+            self.exporter.to_entry(make_reference(ref_type=Book.reference_type))
 
     def test_rejects_unsaved_references_without_ids(self):
         with self.assertRaisesRegex(ValueError, "without a saved reference id"):
@@ -94,14 +96,14 @@ class TestBibtexReferenceExporter(unittest.TestCase):
 class TestReferenceExportService(unittest.TestCase):
     def test_selects_articles_before_export(self):
         article = make_reference()
-        book = make_reference(ref_type="book")
+        book = make_reference(ref_type=Book.reference_type)
         destination = StringIO()
         service = ReferenceExportService(
             FakeRepository([article, book]),
             BibtexReferenceExporter(),
         )
 
-        count = service.export_by_type("article", destination)
+        count = service.export_by_type(Article.reference_type, destination)
 
         self.assertEqual(count, 1)
         library = entrypoint.parse_string(destination.getvalue())
@@ -114,9 +116,34 @@ class TestReferenceExportService(unittest.TestCase):
 
     def test_rejects_unimplemented_types(self):
         service = ReferenceExportService(
-            FakeRepository([make_reference(ref_type="book")]),
+            FakeRepository([make_reference(ref_type=Book.reference_type)]),
             BibtexReferenceExporter(),
         )
 
-        with self.assertRaisesRegex(NotImplementedError, "type: book"):
-            service.export_by_type("book", StringIO())
+        with self.assertRaisesRegex(
+            NotImplementedError, f"type: {Book.reference_type}"
+        ):
+            service.export_by_type(Book.reference_type, StringIO())
+
+    def test_selects_articles_matching_any_requested_tag(self):
+        tagged_article = make_reference(tags="python, export")
+        other_article = make_reference(tags="java")
+        book = make_reference(ref_type=Book.reference_type, tags="export")
+        destination = StringIO()
+        service = ReferenceExportService(
+            FakeRepository([tagged_article, other_article, book]),
+            BibtexReferenceExporter(),
+        )
+
+        count = service.export_by_type(
+            Article.reference_type,
+            destination,
+            tags=["missing", "EXPORT"],
+        )
+
+        self.assertEqual(count, 1)
+        library = entrypoint.parse_string(destination.getvalue())
+        self.assertEqual(
+            [entry.key for entry in library.entries],
+            [f"ref_{tagged_article.ref_id.hex}"],
+        )

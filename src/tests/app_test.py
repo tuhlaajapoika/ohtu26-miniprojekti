@@ -2,6 +2,7 @@ import os
 import shutil
 import tempfile
 import unittest
+import uuid
 from types import SimpleNamespace
 
 from app_library import AppLibrary
@@ -9,6 +10,8 @@ from refmanager.app import App
 from refmanager.config import DATABASE_FILE_TESTS
 from refmanager.db.sqlite_reference_repository import SqliteReferenceRepository
 from refmanager.exceptions import UserQuitException
+from refmanager.models.reference import Article
+from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
 from stub_db import StubReferenceDatabase
 from stub_io import StubIO
@@ -166,10 +169,42 @@ class TestApp(unittest.TestCase):
             self._io.outputs, ["Hakuehtoja vastaavia viitteitä ei löytynyt."]
         )
 
-    def test_running_command_export_returns_not_implemented(self):
-        self._app.run(command="export", export_path="test_references.bib")
-        self.assertEqual(
-            self._io.outputs, ["Not implemented: export -o test_references.bib"]
+    def test_export_command_writes_only_matching_articles_to_a_bib_file(self):
+        repository = SqliteReferenceRepository(self._db_file, warm_up=False)
+        self.addCleanup(repository.close)
+        repository.save(
+            ReferenceDTO(
+                ref_id=uuid.uuid7(),
+                ref_type=Article.reference_type,
+                title="A matching article",
+                author="A. Author",
+                year=2025,
+                tags="export",
+            )
+        )
+        repository.save(
+            ReferenceDTO(
+                ref_id=uuid.uuid7(),
+                ref_type=Article.reference_type,
+                title="An untagged article",
+                author="B. Author",
+                year=2024,
+                tags="other",
+            )
+        )
+        output_path = os.path.join(self._temp_dir, "articles.bib")
+        app = App(ref_repository=repository, io=self._io)
+
+        app.run(command="export", export_path=output_path, tags=["export"])
+
+        with open(output_path, encoding="utf-8") as exported_file:
+            bibtex = exported_file.read()
+        self.assertIn("@article", bibtex)
+        self.assertIn("A matching article", bibtex)
+        self.assertNotIn("An untagged article", bibtex)
+        self.assertIn(
+            f"Artikkeliviitteet viety tiedostoon {output_path} (1 kpl).",
+            self._io.outputs[-1],
         )
 
     def test_running_command_new_with_invalid_reference_type(self):
@@ -189,7 +224,7 @@ class TestApp(unittest.TestCase):
         _temp_dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, _temp_dir)
         _db_file = os.path.join(_temp_dir, DATABASE_FILE_TESTS)
-        _repository = SqliteReferenceRepository(_db_file)
+        _repository = SqliteReferenceRepository(_db_file, warm_up=False)
         self.addCleanup(_repository.close)
         self._io.inputs = [
             self._ref_option_for("Kirja"),

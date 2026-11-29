@@ -1,11 +1,15 @@
 import os
 import uuid
+from pathlib import Path
 
 from refmanager.config import DEFAULT_EXPORT_FILE
 from refmanager.exceptions import UserQuitException
+from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
+from refmanager.models.reference import Article
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
 from refmanager.services.reference_dto_formatter import format_reference_dto
+from refmanager.services.reference_export_service import ReferenceExportService
 from refmanager.services.reference_listing import list_references
 
 # Reference type specific fields: (field name, prompt shown to the user)
@@ -46,10 +50,9 @@ class ReferenceRunner:
     def __init__(self, repository, io):
         self.repository = repository
         self.io = io
-        # WIP: export, not yet in use
-        # self.export_service = ReferenceExportService(
-        #    repository, BibtexReferenceExporter()
-        # )
+        self.export_service = ReferenceExportService(
+            repository, BibtexReferenceExporter()
+        )
 
     def run(
         self,
@@ -73,7 +76,7 @@ class ReferenceRunner:
                     filters={**(filters or {}), "tags": tags},
                 )
             case "export":
-                self.export_references(export_path)
+                self.export_references(export_path, tags=tags)
             case "quit":
                 raise UserQuitException("Quitting the program.")
 
@@ -90,16 +93,20 @@ class ReferenceRunner:
 
         self._when_deleting_reference(reference)
 
-    def export_references(self, export_path: str = DEFAULT_EXPORT_FILE):
+    def export_references(
+        self,
+        export_path: str = DEFAULT_EXPORT_FILE,
+        tags: list[str] | None = None,
+    ):
         """Export article references to a BibTeX file."""
-        # WIP: export, not yet in use
-        # path = Path(export_path)
-        # with path.open("w", encoding="utf-8") as destination:
-        #    count = self.export_service.export_by_type(
-        #        Article.reference_type, destination
-        #    )
-        # self.io.write(f"Artikkeliviitteet viety tiedostoon {path} ({count} kpl).")
-        self.io.write(f"Not implemented: export -o {export_path}")
+        path = Path(export_path)
+        with path.open("w", encoding="utf-8") as destination:
+            count = self.export_service.export_by_type(
+                Article.reference_type,
+                destination,
+                tags=tags,
+            )
+        self.io.write(f"Artikkeliviitteet viety tiedostoon {path} ({count} kpl).")
 
     def _select_reference_to_delete(self):
 
