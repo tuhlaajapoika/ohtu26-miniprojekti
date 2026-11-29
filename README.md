@@ -32,6 +32,11 @@ refmanager
 # tai
 python3 src/refmanager/index.py
 ```
+
+[Muita muistiinpanoja](/docs/development-notes.md)
+
+## Toiminnot
+
 ### Tagit
 
 Viitteeseen voi lisätä tageja uutta viitettä luodessa:
@@ -40,8 +45,7 @@ Viitteeseen voi lisätä tageja uutta viitettä luodessa:
 uv run refmanager new --tag koodi ohjelmointi
 ```
 
-Jos `--tag`-argumenttia ei anna, ohjelma kysyy tagit lomakkeella (erota pilkulla).
-Tagit näkyvät listauksessa viitteen perässä.
+Jos `--tag`-vipua ei anna, ohjelma kysyy tagit lomakkeella (erota pilkulla). Tagit näkyvät listauksessa viitteen perässä.
 
 ### Viitteiden suodatus
 
@@ -73,7 +77,39 @@ uv run refmanager list --tag ketterä ohjelmointi
 
 Kaikki valinnat näkyvät komennolla `uv run refmanager list --help`.
 
-[Muita muistiinpanoja](/docs/development-notes.md)
+### Viitteiden vienti BibTex-tiedostoon
+
+Viitteiden vienti tapahtuu antamalla `refmanager`:lle komento `export`.
+
+**Huom.** Ohjelmiston tämän hetken versio vie *ainoastaan artikkeliviitteet* BibTex-tiedostoon. Mikäli `venv`-ympäristö ei ole aktivoitu, lisää `uv run` esimerkkien alkuun.
+
+```shell
+# Vie kaikki viitteet
+uv run refmanager export
+
+# tai .venv ympäristössä
+source .venv/bin/activate
+refmanager export
+```
+
+Viitteitä voidaan rajata `-t, --tag` -vivulla, joka valitsee vietäväksi ainoastaan annetun tunnisteen sisältämät viitteet. Tunnisteita voi antaa useampia.
+
+```shell
+# Vie kaikki viitteet, joissa on tunniste: ketterä
+refmanager export -t ketterä
+refmanager export --tag ketterä
+
+# Vie kaikki viitteet, joissa on vähintään yksi tunnisteista: sample, introduction
+refmanager export --tag sample introduction
+```
+
+Käyttöohjeet ja valinnat
+
+```shell
+uv run refmanager export --help
+# tai
+refmanager export --help
+```
 
 ### Definition of Done
 
