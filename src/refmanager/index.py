@@ -49,11 +49,33 @@ def main() -> None:
     )
 
     # List ---------------------------------------------------------------------
-    cmdparser.add_parser(
+    list_parser = cmdparser.add_parser(
         "list",
         help="List all references",
         description="List all saved references in human readable format",
         parents=[tag_parser],
+    )
+    list_parser.add_argument(
+        "-a",
+        "--author",
+        help="Show only references whose author contains this text",
+    )
+    list_parser.add_argument(
+        "-y",
+        "--year",
+        type=int,
+        help="Show only references from this year",
+    )
+    list_parser.add_argument(
+        "-T",
+        "--title",
+        help="Show only references whose title contains this text",
+    )
+    list_parser.add_argument(
+        "-p",
+        "--publication",
+        help="Show only references whose journal, publisher, proceedings "
+        "or institution contains this text",
     )
 
     # Export -------------------------------------------------------------------
