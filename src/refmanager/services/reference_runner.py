@@ -70,7 +70,7 @@ class ReferenceRunner:
                     self.repository,
                     self.io,
                     formatter=format_reference_dto,
-                    filters=filters,
+                    filters={**(filters or {}), "tags": tags},
                 )
             case "export":
                 self.export_references(export_path)

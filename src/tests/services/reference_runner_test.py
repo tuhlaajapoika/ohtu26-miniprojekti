@@ -38,6 +38,7 @@ class FakeIO:
     def write(self, text):
         self.outputs.append(text)
 
+
 # pylint: disable=duplicate-code
 def make_ref(ref_id, title="Test reference"):
     return ReferenceDTO(
@@ -163,6 +164,24 @@ class TestListCommand(unittest.TestCase):
         self.assertEqual(
             self.io.outputs, ["Hakuehtoja vastaavia viitteitä ei löytynyt."]
         )
+
+    def test_list_with_tags_writes_only_tagged_references(self):
+        self.repository.references[1] = replace(
+            self.repository.references[1], tags="ketterä,ohjelmointi"
+        )
+        self.runner.run("list", tags=["ketterä"])
+        self.assertEqual(len(self.io.outputs), 1)
+        self.assertIn("Extreme Programming Explained", self.io.outputs[0])
+
+    def test_list_combines_tags_with_other_filters(self):
+        self.repository.references[1] = replace(
+            self.repository.references[1], tags="ketterä"
+        )
+        self.runner.run("list", filters={"author": "martin"}, tags=["ketterä"])
+        self.assertEqual(
+            self.io.outputs, ["Hakuehtoja vastaavia viitteitä ei löytynyt."]
+        )
+
 
 class TestCreateReferenceTags(unittest.TestCase):
     def test_tags_from_form_are_normalized(self):

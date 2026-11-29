@@ -278,3 +278,7 @@ class TestIndex(unittest.TestCase):
 
         self.assertEqual(context.exception.code, 2)
         self.assertIn("invalid int value", error_output.getvalue())
+
+    def test_list_passes_tags_to_app(self):
+        app = self._run_main_with_args("list", "--tag", "ketterä", "scrum")
+        self.assertEqual(app.run.call_args.kwargs["tags"], ["ketterä", "scrum"])
