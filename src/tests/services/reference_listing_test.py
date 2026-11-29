@@ -260,3 +260,46 @@ class TestFilterReferencesBlankSearch(FilterReferencesTestCase):
     def test_blank_title_is_ignored(self):
         result = filter_references(self.refs, title="  ")
         self.assertEqual(self._ids(result), [1, 2, 3, 4, 5, 6])
+
+
+class TestFilterReferencesByTag(FilterReferencesTestCase):
+    def setUp(self):
+        super().setUp()
+        tags_by_id = {
+            1: "ohjelmointi,laatu",
+            2: "Ketterä, ohjelmointi",
+            3: "refaktorointi,laatu",
+            4: "ketterä",
+            5: "ketterä,scrum",
+            6: "",
+        }
+        self.refs = [replace(ref, tags=tags_by_id[ref.ref_id]) for ref in self.refs]
+
+    def test_filter_by_single_tag(self):
+        result = filter_references(self.refs, tags=["laatu"])
+        self.assertEqual(self._ids(result), [1, 3])
+
+    def test_tag_filter_ignores_case_and_spaces(self):
+        result = filter_references(self.refs, tags=["KETTERÄ"])
+        self.assertEqual(self._ids(result), [2, 4, 5])
+
+    def test_multiple_tags_must_all_match(self):
+        result = filter_references(self.refs, tags=["ketterä", "ohjelmointi"])
+        self.assertEqual(self._ids(result), [2])
+
+    def test_tag_must_match_whole_tag(self):
+        result = filter_references(self.refs, tags=["ohjelm"])
+        self.assertEqual(result, [])
+
+    def test_comma_separated_tags_are_split(self):
+        result = filter_references(self.refs, tags=["ketterä,scrum"])
+        self.assertEqual(self._ids(result), [5])
+
+    def test_tags_combined_with_author(self):
+        result = filter_references(self.refs, author="beck", tags=["ketterä"])
+        self.assertEqual(self._ids(result), [2, 4])
+
+    def test_empty_or_blank_tags_are_ignored(self):
+        all_ids = [1, 2, 3, 4, 5, 6]
+        self.assertEqual(self._ids(filter_references(self.refs, tags=[])), all_ids)
+        self.assertEqual(self._ids(filter_references(self.refs, tags=[" "])), all_ids)
