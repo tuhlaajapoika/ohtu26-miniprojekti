@@ -43,6 +43,36 @@ uv run refmanager new --tag koodi ohjelmointi
 Jos `--tag`-argumenttia ei anna, ohjelma kysyy tagit lomakkeella (erota pilkulla).
 Tagit näkyvät listauksessa viitteen perässä.
 
+### Viitteiden suodatus
+
+Listausta voi rajata hakuehdoilla:
+
+```shell
+uv run refmanager list --author martin
+uv run refmanager list --year 2008
+uv run refmanager list --title "clean code"
+uv run refmanager list --publication prentice
+uv run refmanager list --tag ketterä
+```
+
+| Valinta | Lyhyt | Hakee |
+|---|---|---|
+| `--author` | `-a` | tekijän nimestä |
+| `--year` | `-y` | julkaisuvuoden (tarkka vuosi) |
+| `--title` | `-T` | otsikosta |
+| `--publication` | `-p` | lehdestä, kustantajasta, konferenssista tai oppilaitoksesta |
+| `--tag` | `-t` | tageista (koko tagi) |
+
+- Haku ei välitä isoista ja pienistä kirjaimista, ja osa sanasta riittää (paitsi tageissa).
+- Hakuehtoja voi yhdistää. Silloin näytetään viitteet, jotka täyttävät kaikki ehdot:
+
+```shell
+uv run refmanager list -a beck -y 1999
+uv run refmanager list --tag ketterä ohjelmointi
+```
+
+Kaikki valinnat näkyvät komennolla `uv run refmanager list --help`.
+
 [Muita muistiinpanoja](/docs/development-notes.md)
 
 ### Definition of Done
