@@ -136,7 +136,9 @@ class TestListReferences(unittest.TestCase):
         self.assertEqual(len(io.outputs), 2)
 
 
-class TestFilterReferences(unittest.TestCase):
+class FilterReferencesTestCase(unittest.TestCase):
+    """Shared test data for filter_references tests."""
+
     def setUp(self):
         self.refs = [
             replace(
@@ -176,6 +178,8 @@ class TestFilterReferences(unittest.TestCase):
     def _ids(self, references):
         return [ref.ref_id for ref in references]
 
+
+class TestFilterReferences(FilterReferencesTestCase):
     def test_no_filters_returns_all(self):
         result = filter_references(self.refs)
         self.assertEqual(self._ids(result), [1, 2, 3, 4, 5, 6])
@@ -227,18 +231,6 @@ class TestFilterReferences(unittest.TestCase):
         filter_references(self.refs, author="beck")
         self.assertEqual(len(self.refs), 6)
 
-    def test_blank_author_is_ignored(self):
-        result = filter_references(self.refs, author="   ")
-        self.assertEqual(self._ids(result), [1, 2, 3, 4, 5, 6])
-
-    def test_blank_publication_is_ignored(self):
-        result = filter_references(self.refs, publication="")
-        self.assertEqual(self._ids(result), [1, 2, 3, 4, 5, 6])
-
-    def test_surrounding_whitespace_in_search_is_ignored(self):
-        result = filter_references(self.refs, author="  beck ")
-        self.assertEqual(self._ids(result), [2, 4])
-
     def test_filter_by_title_partial_match(self):
         result = filter_references(self.refs, title="extreme")
         self.assertEqual(self._ids(result), [2, 4])
@@ -249,6 +241,20 @@ class TestFilterReferences(unittest.TestCase):
 
     def test_combined_title_and_year(self):
         result = filter_references(self.refs, title="extreme", year=1999)
+        self.assertEqual(self._ids(result), [2, 4])
+
+
+class TestFilterReferencesBlankSearch(FilterReferencesTestCase):
+    def test_blank_author_is_ignored(self):
+        result = filter_references(self.refs, author="   ")
+        self.assertEqual(self._ids(result), [1, 2, 3, 4, 5, 6])
+
+    def test_blank_publication_is_ignored(self):
+        result = filter_references(self.refs, publication="")
+        self.assertEqual(self._ids(result), [1, 2, 3, 4, 5, 6])
+
+    def test_surrounding_whitespace_in_search_is_ignored(self):
+        result = filter_references(self.refs, author="  beck ")
         self.assertEqual(self._ids(result), [2, 4])
 
     def test_blank_title_is_ignored(self):
