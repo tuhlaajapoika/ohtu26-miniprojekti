@@ -48,6 +48,14 @@ def main() -> None:
         parents=[tag_parser],
     )
 
+    # Edit -------------------------------------------------------------------
+    cmdparser.add_parser(
+        "edit",
+        help="Edit a reference",
+        description="Edit a selected reference",
+        parents=[tag_parser],
+    )
+
     # List ---------------------------------------------------------------------
     list_parser = cmdparser.add_parser(
         "list",
