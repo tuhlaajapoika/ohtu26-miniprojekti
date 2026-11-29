@@ -32,7 +32,10 @@ class ListingReferenceFormatter:  # pylint: disable=too-few-public-methods
         # append details
         if details:
             text += " " + ", ".join(details) + ","
-        return f"{text} {reference.year}"
+        text = f"{text} {reference.year}"
+        if reference.tags:
+            text += f" [tagit: {reference.tags.replace(',', ', ')}]"
+        return text
 
     @staticmethod
     def _details(reference: Reference) -> tuple[str, ...]:

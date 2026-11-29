@@ -119,3 +119,18 @@ class TestFormatReference(unittest.TestCase):
             format_reference_dto(reference, formatter=CustomFormatter()),
             "Kirja:Clean Code",
         )
+
+    def test_tags_are_shown_when_present(self):
+        reference = make_reference(
+            "Kirja",
+            title="Clean Code",
+            author="Robert C. Martin",
+            year=2008,
+            publisher="Prentice Hall",
+            tags="koodi,ohjelmointi",
+        )
+        self.assertEqual(
+            format_reference_dto(reference),
+            "[Kirja]: Robert C. Martin. Clean Code. Prentice Hall, 2008 "
+            "[tagit: koodi, ohjelmointi]",
+        )
