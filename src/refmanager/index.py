@@ -112,6 +112,14 @@ def main() -> None:
                 app.run(command=args.command, export_path=args.output)
             elif args.command == "new":
                 app.run(command=args.command, tags=args.tag)
+            elif args.command == "list":
+                filters = {
+                    "author": args.author,
+                    "year": args.year,
+                    "title": args.title,
+                    "publication": args.publication,
+                }
+                app.run(command=args.command, filters=filters)
             else:
                 app.run(command=args.command)
 

@@ -3,7 +3,7 @@ import os
 import sqlite3
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from unittest.mock import MagicMock, Mock, patch
 
@@ -12,6 +12,23 @@ from refmanager.exceptions import UserQuitException
 
 
 class TestIndex(unittest.TestCase):
+    def _run_main_with_args(self, *cli_args):
+        """Run index.main() with the given command line arguments."""
+        repository = MagicMock()
+        repository.__enter__.return_value = repository
+        app = Mock()
+        with (
+            patch.object(sys, "argv", ["refmanager", *cli_args]),
+            patch("refmanager.index.ConsoleIO", return_value=Mock()),
+            patch(
+                "refmanager.index.SqliteReferenceRepository",
+                return_value=repository,
+            ),
+            patch("refmanager.index.App", return_value=app),
+        ):
+            index.main()
+        return app
+
     def test_main_initializes_services_and_runs_selected_command(self):
         for command in ("new", "list", "export"):
             with self.subTest(command=command):
@@ -43,8 +60,16 @@ class TestIndex(unittest.TestCase):
                     )
                 elif command == "new":
                     app.run.assert_called_once_with(command=command, tags=None)
-                else:
-                    app.run.assert_called_once_with(command=command)
+                elif command == "list":
+                    app.run.assert_called_once_with(
+                        command=command,
+                        filters={
+                            "author": None,
+                            "year": None,
+                            "title": None,
+                            "publication": None,
+                        },
+                    )
 
     def test_tags_argument_is_a_list(self):
         command = "new"
@@ -193,3 +218,62 @@ class TestIndex(unittest.TestCase):
 
         console_io.write.assert_called_once_with("ERROR: test IntegrityError")
         exit_mock.assert_called_once_with(1)
+
+    def test_list_passes_all_filters_to_app(self):
+        app = self._run_main_with_args(
+            "list",
+            "--author",
+            "martin",
+            "--year",
+            "2008",
+            "--title",
+            "clean",
+            "--publication",
+            "prentice",
+        )
+        app.run.assert_called_once_with(
+            command="list",
+            filters={
+                "author": "martin",
+                "year": 2008,
+                "title": "clean",
+                "publication": "prentice",
+            },
+        )
+
+    def test_list_accepts_short_options(self):
+        app = self._run_main_with_args(
+            "list", "-a", "martin", "-y", "2008", "-T", "clean", "-p", "prentice"
+        )
+        app.run.assert_called_once_with(
+            command="list",
+            filters={
+                "author": "martin",
+                "year": 2008,
+                "title": "clean",
+                "publication": "prentice",
+            },
+        )
+
+    def test_list_passes_only_given_filter_values(self):
+        app = self._run_main_with_args("list", "-a", "beck")
+        app.run.assert_called_once_with(
+            command="list",
+            filters={
+                "author": "beck",
+                "year": None,
+                "title": None,
+                "publication": None,
+            },
+        )
+
+    def test_list_rejects_non_integer_year(self):
+        error_output = StringIO()
+        with (
+            redirect_stderr(error_output),
+            self.assertRaises(SystemExit) as context,
+        ):
+            self._run_main_with_args("list", "--year", "abc")
+
+        self.assertEqual(context.exception.code, 2)
+        self.assertIn("invalid int value", error_output.getvalue())
