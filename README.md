@@ -32,6 +32,16 @@ refmanager
 # tai
 python3 src/refmanager/index.py
 ```
+### Tagit
+
+Viitteeseen voi lisätä tageja uutta viitettä luodessa:
+
+```shell
+uv run refmanager new --tag koodi ohjelmointi
+```
+
+Jos `--tag`-argumenttia ei anna, ohjelma kysyy tagit lomakkeella (erota pilkulla).
+Tagit näkyvät listauksessa viitteen perässä.
 
 [Muita muistiinpanoja](/docs/development-notes.md)
 
