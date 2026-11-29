@@ -228,5 +228,5 @@ class TestSqliteReferenceRepository(unittest.TestCase):
         # Compare columns and the current attribute count of ReferenceDTO
         self.assertEqual(len(columns), len(fields(ReferenceDTO)))
         # tags column is found (but empty)
-        self.assertIsNone(found.tags)
+        self.assertEqual(found.tags, "")
         self.assertEqual(version, 2)
