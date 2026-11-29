@@ -9,9 +9,9 @@ from refmanager.models.reference import Article
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
 from refmanager.services.reference_dto_formatter import format_reference_dto
+from refmanager.services.reference_editing import edit_reference
 from refmanager.services.reference_export_service import ReferenceExportService
 from refmanager.services.reference_listing import list_references
-from refmanager.services.reference_editing import edit_reference
 
 # Reference type specific fields: (field name, prompt shown to the user)
 EXTRA_FIELDS = {
@@ -70,9 +70,7 @@ class ReferenceRunner:
             case "delete":
                 self.delete_reference()
             case "edit":
-                edit_reference(
-                    self.repository, self.io, EXTRA_FIELDS
-                )
+                edit_reference(self.repository, self.io, EXTRA_FIELDS)
             case "list":
                 list_references(
                     self.repository,
@@ -217,4 +215,3 @@ class ReferenceRunner:
             details["tags"] = normalize_tags(tags)
 
         return details
-    

@@ -27,8 +27,7 @@ def _select_reference_to_edit(repository, io):
         return None
 
     ref_options = {
-        str(number): reference
-        for number, reference in enumerate(references, start=1)
+        str(number): reference for number, reference in enumerate(references, start=1)
     }
 
     while True:
