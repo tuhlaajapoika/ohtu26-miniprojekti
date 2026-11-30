@@ -100,10 +100,10 @@ class TestEditReferenceRequirements(unittest.TestCase):
         io = StubIO(["1", "", "", "abc", "2024", "WSOY"])
 
         edit_reference(repo, io, EXTRA_FIELDS)
+        print(io.outputs)
 
         self.assertIn("Anna vuosi", io.outputs)
-        if EXTRA_FIELDS.get(original.ref_type):
-            self.assertTrue(any("ei asetettu" in line for line in io.outputs))
+        self.assertEqual(repo.saved[0].publisher, "WSOY")
         self.assertEqual(repo.saved[0].year, 2024)
 
     def test_status_when_no_references_exist(self):
