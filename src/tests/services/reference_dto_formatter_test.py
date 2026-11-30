@@ -134,3 +134,15 @@ class TestFormatReference(unittest.TestCase):
             "[Kirja]: Robert C. Martin. Clean Code. Prentice Hall, 2008 "
             "[tagit: koodi, ohjelmointi]",
         )
+
+    def test_multiple_authors_are_listed_readably(self):
+        reference = make_reference(
+            "Kirja",
+            title="Cognitive apprenticeship",
+            author="Allan Collins and John Seely Brown and Ann Holum",
+            year=1991,
+        )
+        self.assertIn(
+            "Allan Collins, John Seely Brown, and Ann Holum.",
+            format_reference_dto(reference),
+        )

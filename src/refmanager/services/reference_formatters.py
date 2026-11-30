@@ -11,6 +11,7 @@ from refmanager.models.reference import (
     Thesis,
     Website,
 )
+from refmanager.services.author_names import format_author_list
 
 
 class ReferenceFormatter(Protocol):  # pylint: disable=too-few-public-methods
@@ -27,7 +28,7 @@ class ListingReferenceFormatter:  # pylint: disable=too-few-public-methods
         """Render a reference; optionally override its displayed type label."""
 
         _label = reference.reference_type if type_label is None else type_label
-        text = f"[{_label}]: {reference.author}. {reference.title}."
+        text = f"[{_label}]: {format_author_list(reference.author)}. {reference.title}."
         details = self._details(reference)
         # append details
         if details:

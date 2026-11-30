@@ -27,3 +27,22 @@ def first_author_surname(author_text: str) -> str:
     """Return the surname of the first author, or "" for empty."""
     authors = split_authors(author_text)
     return surname(authors[0]) if authors else ""
+
+
+def display_name(author: str) -> str:
+    """Return the author name in "Firstname Lastname" order."""
+    author = author.strip()
+    if "," not in author:
+        return author
+    last, first = (part.strip() for part in author.split(",", maxsplit=1))
+    return f"{first} {last}" if first else last
+
+
+def format_author_list(author_text: str) -> str:
+    """Return authors as readable text"""
+    authors = [display_name(author) for author in split_authors(author_text)]
+    if len(authors) <= 1:
+        return "".join(authors)
+    if len(authors) == 2:
+        return f"{authors[0]} and {authors[1]}"
+    return ", ".join(authors[:-1]) + ", and " + authors[-1]

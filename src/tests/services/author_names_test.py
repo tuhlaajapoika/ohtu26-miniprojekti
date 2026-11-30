@@ -1,7 +1,9 @@
 import unittest
 
 from refmanager.services.author_names import (
+    display_name,
     first_author_surname,
+    format_author_list,
     split_authors,
     surname,
 )
@@ -49,3 +51,40 @@ class TestFirstAuthorSurname(unittest.TestCase):
 
     def test_empty_author(self):
         self.assertEqual(first_author_surname(""), "")
+
+
+class TestDisplayName(unittest.TestCase):
+    def test_firstname_lastname_unchanged(self):
+        self.assertEqual(display_name("Allan Collins"), "Allan Collins")
+
+    def test_lastname_comma_firstname_is_reordered(self):
+        self.assertEqual(display_name("Collins, Allan"), "Allan Collins")
+
+    def test_lastname_with_comma_but_no_firstname(self):
+        self.assertEqual(display_name("Collins,"), "Collins")
+
+
+class TestFormatAuthorList(unittest.TestCase):
+    def test_single_author(self):
+        self.assertEqual(format_author_list("Robert Martin"), "Robert Martin")
+
+    def test_two_authors_joined_with_and(self):
+        self.assertEqual(
+            format_author_list("Arto Vihavainen and Matti Paksula"),
+            "Arto Vihavainen and Matti Paksula",
+        )
+
+    def test_three_authors_use_commas_and_final_and(self):
+        self.assertEqual(
+            format_author_list("Allan Collins and John Seely Brown and Ann Holum"),
+            "Allan Collins, John Seely Brown, and Ann Holum",
+        )
+
+    def test_surname_first_names_are_shown_firstname_first(self):
+        self.assertEqual(
+            format_author_list("Collins, Allan & Brown, John Seely"),
+            "Allan Collins and John Seely Brown",
+        )
+
+    def test_empty_author_text(self):
+        self.assertEqual(format_author_list(""), "")
