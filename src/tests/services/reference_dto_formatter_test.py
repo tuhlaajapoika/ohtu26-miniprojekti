@@ -146,3 +146,19 @@ class TestFormatReference(unittest.TestCase):
             "Allan Collins, John Seely Brown, and Ann Holum.",
             format_reference_dto(reference),
         )
+
+    def test_article_shows_journal(self):
+        reference = make_reference(
+            "Artikkeli",
+            title="Cognitive apprenticeship",
+            author="Allan Collins",
+            year=1991,
+            journal="American Educator",
+            volume="6",
+            pages="38-46",
+        )
+        self.assertEqual(
+            format_reference_dto(reference),
+            "[Artikkeli]: Allan Collins. Cognitive apprenticeship. "
+            "American Educator, vol. 6, s. 38-46, 1991",
+        )

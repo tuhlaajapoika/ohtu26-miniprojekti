@@ -46,6 +46,7 @@ class ListingReferenceFormatter:  # pylint: disable=too-few-public-methods
             return tuple(
                 detail
                 for value, detail in (
+                    (reference.journal, reference.journal),
                     (reference.volume, f"vol. {reference.volume}"),
                     (reference.issue, f"no. {reference.issue}"),
                     (reference.pages, f"s. {reference.pages}"),
