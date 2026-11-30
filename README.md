@@ -1,39 +1,22 @@
-# Miniprojekti, Ohjelmistotuotanto 2026
+# Refmanager
 
 [![CI](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/actions/workflows/main.yml/badge.svg)](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/actions/workflows/main.yml) [![codecov](https://codecov.io/gh/tuhlaajapoika/ohtu26-miniprojekti/graph/badge.svg?token=G6GRBLNY8Y)](https://codecov.io/gh/tuhlaajapoika/ohtu26-miniprojekti)
 
 [Product backlog](https://docs.google.com/spreadsheets/d/1E46lZ89yBtTZLuqJXB9Jw-JfQkdvF5RsjIRHC4t9CJo)
 
-[Sprint backlog](https://github.com/users/tuhlaajapoika/projects/3)
+[Sprint backlog (GitHub Project)](https://github.com/users/tuhlaajapoika/projects/3)
 
-[Definition of Done](https://docs.google.com/document/d/1ebvisvEpt2zk7hbKqVMPeQ86dP0BDcBe4Sc46cNuJJg/edit?usp=sharing)
+[Definition of Done](#definition-of-done)
 
 ---
 
-Yleistä miniprojektista
+Miniprojekti, Ohjelmistotuotanto 2026
+
+Yleistä:
 
 - [Ohjeet](https://ohjelmistotuotanto-jyu.github.io/miniprojekti/)
-- [Miniprojektin kuvaus](https://ohjelmistotuotanto-jyu.github.io/speksi/)
-
-## Development
-
-Kloonaa repositorio ja suorita `uv sync`. Ohjelma voidaan suorittaa komentoriviltä:
-
-```shell
-uv run refmanager
-# tai
-uv run python3 src/refmanager/index.py
-```
-
-tai venv-ympäristössä:
-
-```shell
-refmanager
-# tai
-python3 src/refmanager/index.py
-```
-
-[Muita muistiinpanoja](/docs/development-notes.md)
+- [Kuvaus](https://ohjelmistotuotanto-jyu.github.io/speksi/)
+- [Arvosteluperusteet](https://ohjelmistotuotanto-jyu.github.io/miniprojektin_arvosteluperusteet/)
 
 ## Toiminnot
 
@@ -47,7 +30,7 @@ uv run refmanager new --tag koodi ohjelmointi
 
 Jos `--tag`-vipua ei anna, ohjelma kysyy tagit lomakkeella (erota pilkulla). Tagit näkyvät listauksessa viitteen perässä.
 
-### Viitteiden suodatus
+### Viitteiden listaus ja suodatus
 
 Listausta voi rajata hakuehdoilla:
 
@@ -59,13 +42,13 @@ uv run refmanager list --publication prentice
 uv run refmanager list --tag ketterä
 ```
 
-| Valinta | Lyhyt | Hakee |
-|---|---|---|
-| `--author` | `-a` | tekijän nimestä |
-| `--year` | `-y` | julkaisuvuoden (tarkka vuosi) |
-| `--title` | `-T` | otsikosta |
-| `--publication` | `-p` | lehdestä, kustantajasta, konferenssista tai oppilaitoksesta |
-| `--tag` | `-t` | tageista (koko tagi) |
+| Valinta         | Lyhyt | Hakee                                                       |
+| --------------- | ----- | ----------------------------------------------------------- |
+| `--author`      | `-a`  | tekijän nimestä                                             |
+| `--year`        | `-y`  | julkaisuvuoden (tarkka vuosi)                               |
+| `--title`       | `-T`  | otsikosta                                                   |
+| `--publication` | `-p`  | lehdestä, kustantajasta, konferenssista tai oppilaitoksesta |
+| `--tag`         | `-t`  | tageista (koko tagi)                                        |
 
 - Haku ei välitä isoista ja pienistä kirjaimista, ja osa sanasta riittää (paitsi tageissa).
 - Hakuehtoja voi yhdistää. Silloin näytetään viitteet, jotka täyttävät kaikki ehdot:
@@ -77,7 +60,7 @@ uv run refmanager list --tag ketterä ohjelmointi
 
 Kaikki valinnat näkyvät komennolla `uv run refmanager list --help`.
 
-### Viitteiden vienti BibTex-tiedostoon
+### Vienti BibTex-tiedostoon
 
 > [!NOTE]
 > Ohjelmiston nykyinen versio vie *ainoastaan artikkeliviitteet* BibTex-tiedostoon.
@@ -106,13 +89,33 @@ refmanager export --tag ketterä
 refmanager export --tag sample introduction
 ```
 
-Käyttöohjeet ja valinnat
+Näytä ohjeet ja valinnat
 
 ```shell
 uv run refmanager export --help
 # tai
 refmanager export --help
 ```
+
+## Development
+
+Kloonaa repositorio ja suorita `uv sync`. Ohjelma voidaan suorittaa komentoriviltä:
+
+```shell
+uv run refmanager
+# tai
+uv run python3 src/refmanager/index.py
+```
+
+tai venv-ympäristössä:
+
+```shell
+refmanager
+# tai
+python3 src/refmanager/index.py
+```
+
+[Muita muistiinpanoja](/docs/development-notes.md)
 
 ### Definition of Done
 
