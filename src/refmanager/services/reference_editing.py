@@ -5,7 +5,7 @@ from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.services.reference_dto_formatter import format_reference_dto
 
 
-def edit_reference(repository, io, extra_fields):
+def edit_reference(repository, io, extra_fields):#
     reference = _select_reference_to_edit(repository, io)
     if reference is None:
         return
