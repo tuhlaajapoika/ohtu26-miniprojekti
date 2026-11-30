@@ -1,4 +1,4 @@
-import uuid
+import re
 from collections.abc import Iterable
 from typing import Protocol, TextIO
 
@@ -48,13 +48,43 @@ class BibtexReferenceExporter:
         )
         return Entry(
             entry_type="article",
-            key=BibtexReferenceExporter._entry_key(reference.ref_id),
+            key=BibtexReferenceExporter._entry_key(reference),
             fields=fields,
         )
 
     @staticmethod
-    def _entry_key(ref_id: uuid.UUID | None) -> str:
-        """Create a unique provisional key from the persisted reference id."""
-        if ref_id is None:
+    def _entry_key(reference: ReferenceDTO | None) -> str:
+        """Create a unique provisional key from the reference's data.
+
+        Matches the author's whole surname following with year.
+        With multiple authors the first letter of surnames are selected.
+        """
+        if reference is None or reference.ref_id is None:
             raise ValueError("Cannot export a reference without a saved reference id")
-        return f"ref_{ref_id.hex}"
+        # Use ID when a key collision happens?
+        # Select the first four characters of the id.
+        # id_snip = reference.ref_id.hex[:4] # -{id_snip}
+
+        # splitting
+        authors = [
+            author.strip()
+            for author in re.split(
+                r"\s*(?:&|\band\b)\s*", reference.author, flags=re.IGNORECASE
+            )
+            if author.strip()
+        ]
+
+        surnames = []
+        for author in authors:
+            surname = author.split(",", maxsplit=1)[0].strip()
+            if "," not in author:
+                surname = author.split(maxsplit=1)[0]
+            surnames.append(surname)
+
+        key_name = (
+            surnames[0]
+            if len(surnames) == 1
+            else "".join(surname[0].upper() for surname in surnames)
+        )
+
+        return f"{key_name}{reference.year}"
