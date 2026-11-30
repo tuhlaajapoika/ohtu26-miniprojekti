@@ -56,6 +56,25 @@ class TestSortReferences(unittest.TestCase):
         refs = [make_ref(1, "Martin", 2008, "B"), make_ref(2, "Martin", 2008, "a")]
         self.assertEqual([r.ref_id for r in sort_references(refs)], [2, 1])
 
+    def test_sorted_by_surname_not_first_name(self):
+        refs = [
+            make_ref(1, "Arto Vihavainen", 2011),
+            make_ref(2, "Robert Martin", 2008),
+            make_ref(3, "Allan Collins", 1991),
+        ]
+        self.assertEqual([r.ref_id for r in sort_references(refs)], [3, 2, 1])
+
+    def test_surname_first_format_sorted_by_surname(self):
+        refs = [make_ref(1, "Martin, Robert", 2008), make_ref(2, "Allan Collins", 1991)]
+        self.assertEqual([r.ref_id for r in sort_references(refs)], [2, 1])
+
+    def test_multiple_authors_sorted_by_first_author_surname(self):
+        refs = [
+            make_ref(1, "Arto Vihavainen and Matti Paksula", 2011),
+            make_ref(2, "Robert Martin", 2008),
+        ]
+        self.assertEqual([r.ref_id for r in sort_references(refs)], [2, 1])
+
 
 class TestListReferences(unittest.TestCase):
     def test_writes_one_line_per_reference_in_order(self):

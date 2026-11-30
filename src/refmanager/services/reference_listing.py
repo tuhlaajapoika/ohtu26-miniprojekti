@@ -1,5 +1,6 @@
 """Listing of saved references."""
 
+from refmanager.services.author_names import first_author_surname
 from refmanager.services.reference_dto_formatter import format_reference_dto
 
 NO_REFERENCES_MESSAGE = (
@@ -9,10 +10,15 @@ NO_MATCHES_MESSAGE = "Hakuehtoja vastaavia viitteitä ei löytynyt."
 
 
 def sort_references(references):
-    """Return references sorted by author, year and title (case-insensitive)."""
+    """Return references sorted by the first author's surname, year and title."""
     return sorted(
         references,
-        key=lambda ref: (ref.author.lower(), ref.year, ref.title.lower()),
+        key=lambda ref: (
+            first_author_surname(ref.author).lower(),
+            ref.author.lower(),
+            ref.year,
+            ref.title.lower(),
+        ),
     )
 
 
