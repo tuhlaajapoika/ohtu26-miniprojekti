@@ -9,7 +9,7 @@ from refmanager.db.schema import (
     DELETE_REFERENCE_SQL,
     FIND_ALL_REFERENCES_SQL,
     FIND_REFERENCES_BY_ID_SQL,
-    INSERT_OR_REPLACE_REFERENCE_SQL,
+    UPSERT_REFERENCE_SQL,
 )
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.repositories.reference_repository import ReferenceRepository
@@ -78,7 +78,7 @@ class SqliteReferenceRepository(ReferenceRepository):
             cursor = connection.cursor()
             try:
                 cursor.execute(
-                    INSERT_OR_REPLACE_REFERENCE_SQL,
+                    UPSERT_REFERENCE_SQL,
                     {
                         "reference_id": str(ref.ref_id),
                         "type": ref.ref_type,

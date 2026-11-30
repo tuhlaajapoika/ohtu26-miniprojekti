@@ -96,8 +96,8 @@ class TestSqliteReferenceRepository(unittest.TestCase):
         self.assertEqual(inserted_count, 0)
         self.assertEqual(self._repository.find_all(), [existing_reference])
 
-    def test_find_all_returns_all_saved_references(self):
-        first = ReferenceDTO(
+    def test_find_all_returns_all_saved_references_and_in_correct_order(self):
+        ref_book = ReferenceDTO(
             uuid.uuid7(),
             "book",
             "Clean Code",
@@ -105,12 +105,28 @@ class TestSqliteReferenceRepository(unittest.TestCase):
             2008,
             "Prentice Hall",
         )
-        second = ReferenceDTO(
-            uuid.uuid7(), "article", "Testing SQLite", "Matti Meikäläinen", 2026, ""
+        ref_article_new = ReferenceDTO(
+            uuid.uuid7(),
+            "article",
+            "Testing SQLite vol. 12",
+            "Matti Meikäläinen",
+            2026,
+            "",
         )
-        self._repository.save(first)
-        self._repository.save(second)
-        self.assertCountEqual(self._repository.find_all(), [first, second])
+        ref_article_old = ReferenceDTO(
+            uuid.uuid7(),
+            "article",
+            "Testing SQLite vol. 10",
+            "Matti Meikäläinen",
+            2020,
+            "",
+        )
+        self._repository.save(ref_book)
+        self._repository.save(ref_article_new)
+        self._repository.save(ref_article_old)
+        self.assertEqual(
+            self._repository.find_all(), [ref_article_old, ref_article_new, ref_book]
+        )
 
     def test_delete_removes_reference_by_id(self):
         ref_id = uuid.uuid7()
