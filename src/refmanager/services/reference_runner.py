@@ -19,6 +19,7 @@ EXTRA_FIELDS = {
         ("publisher", "Kustantaja: "),
     ],
     "Artikkeli": [
+        ("journal", "Lehti: "),
         ("volume", "Vuosikerta (vol., voit jättää tyhjäksi):"),
         ("issue", "Numero (no., voit jättää tyhjäksi): "),
         ("pages", "Sivut (voit jättää tyhjäksi): "),

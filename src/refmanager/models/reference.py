@@ -24,6 +24,7 @@ class Article(Reference):
 
     reference_type: ClassVar[str] = "Artikkeli"
 
+    journal: str = ""
     volume: str = ""
     issue: str = ""
     pages: str = ""

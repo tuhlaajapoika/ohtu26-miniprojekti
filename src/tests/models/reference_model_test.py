@@ -13,7 +13,7 @@ from refmanager.models.reference import (
 class TestReferenceModels(unittest.TestCase):
     def test_subclasses_share_base_fields_and_default_special_fields(self):
         cases = (
-            (Article, {"volume": "", "issue": "", "pages": ""}),
+            (Article, {"journal": "", "volume": "", "issue": "", "pages": ""}),
             (Book, {"publisher": ""}),
             (Conference, {"proceedings": ""}),
             (Thesis, {"institution": "", "thesis_type": ""}),

@@ -89,6 +89,7 @@ class TestApp(unittest.TestCase):
             "testiartikkeli",
             "Testitekijä",
             "2024",
+            "Testilehti",
             "12",
             "3",
             "45-50",
