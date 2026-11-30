@@ -99,7 +99,7 @@ Viitteitä voidaan rajata `-t, --tag` -vivulla, joka valitsee vietäväksi ainoa
 refmanager export -t ketterä
 refmanager export --tag ketterä
 
-# Vie kaikki viitteet, joissa on vähintään yksi tunnisteista: sample, introduction
+# Vie kaikki viitteet, joissa esiintyy molemmat tunnisteet: sample, introduction
 refmanager export --tag sample introduction
 ```
 
