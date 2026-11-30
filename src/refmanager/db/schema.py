@@ -17,12 +17,13 @@ _REFERENCE_COLUMNS = (
     "thesis_type",
     "tags",
 )
-_REFERENCE_COLUMN_LIST = ",\n    ".join(_REFERENCE_COLUMNS)
+_REFERENCE_COLUMN_LIST = ", ".join(_REFERENCE_COLUMNS)
+
 
 # The "excluded." prefix causes the "column" to refer to the value for column that
 # would have been inserted had there been no conflict.
 # See: https://www.sqlite.org/lang_upsert.html
-_REFERENCE_UPDATE_LIST = ",\n    ".join(
+_REFERENCE_UPDATE_LIST = ", ".join(
     f"{column} = excluded.{column}"
     for column in _REFERENCE_COLUMNS
     if column != "reference_id"
@@ -52,32 +53,24 @@ CREATE TABLE IF NOT EXISTS "references" (
 
 # Get all references from the database
 FIND_ALL_REFERENCES_SQL = f"""
-SELECT
-    {_REFERENCE_COLUMN_LIST}
-FROM "references"
-ORDER BY author, year;
+SELECT {_REFERENCE_COLUMN_LIST} FROM "references" ORDER BY author, year;
 """
 
 # Find by ID
 FIND_REFERENCES_BY_ID_SQL = f"""
-SELECT
-    {_REFERENCE_COLUMN_LIST}
-FROM "references" WHERE reference_id = ?;
+SELECT {_REFERENCE_COLUMN_LIST} FROM "references" WHERE reference_id = ?;
 """
 
 # Delete by ID
 DELETE_REFERENCE_SQL = """
-DELETE FROM "references"
-WHERE reference_id = ?;
+DELETE FROM "references" WHERE reference_id = ?;
 """
 
 # Save new a reference to the database or update existing (UPSERT).
 # Using named style instead of qmark style.
 # See: https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries # pylint: disable=line-too-long
 UPSERT_REFERENCE_SQL = f"""
-INSERT INTO "references" (
-    {_REFERENCE_COLUMN_LIST}
-)
+INSERT INTO "references" ( {_REFERENCE_COLUMN_LIST} )
 VALUES (
     :reference_id,
     :type,
@@ -96,6 +89,5 @@ VALUES (
     :thesis_type,
     :tags
 )
-ON CONFLICT(reference_id) DO UPDATE SET
-    {_REFERENCE_UPDATE_LIST};
+ON CONFLICT(reference_id) DO UPDATE SET {_REFERENCE_UPDATE_LIST};
 """
