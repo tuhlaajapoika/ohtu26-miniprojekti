@@ -10,8 +10,8 @@ from unittest.mock import Mock, patch
 from refmanager.config import DATABASE_FILE_TESTS
 from refmanager.db.initialize_database import create_tables, warm_up_database
 from refmanager.db.sqlite_reference_repository import SqliteReferenceRepository
-from refmanager.models.reference import Article
 from refmanager.models.reference_dto import ReferenceDTO
+from refmanager.models.reference_types import REFERENCE_TYPES
 
 
 class TestSqliteReferenceRepository(unittest.TestCase):
@@ -55,31 +55,26 @@ class TestSqliteReferenceRepository(unittest.TestCase):
 
     def test_warm_up_populates_empty_database_once(self):
         inserted_count = warm_up_database(self._repository.get_db_connection())
+        _saved_references = self._repository.find_all()
 
-        references = self._repository.find_all()
-        self.assertEqual(inserted_count, 3)
-        self.assertEqual(len(references), 3)
-        self.assertIn(
-            Article.reference_type,
-            {reference.ref_type for reference in references},
-        )
+        self.assertEqual(inserted_count, 8)
+        self.assertEqual(len(_saved_references), 8)
+
+        # Check that we have samples of all the types
+        _saved_ref_types = {reference.ref_type for reference in _saved_references}
+        for reference_type in REFERENCE_TYPES.values():
+            self.assertIn(reference_type, _saved_ref_types)
         self.assertEqual(
             warm_up_database(self._repository.get_db_connection()),
             0,
         )
-        self.assertEqual(len(self._repository.find_all()), 3)
+        self.assertEqual(len(self._repository.find_all()), 8)
 
     def test_repository_warms_up_empty_database_by_default(self):
         repository = SqliteReferenceRepository(self._db_file)
         self.addCleanup(repository.close)
 
-        references = repository.find_all()
-
-        self.assertEqual(len(references), 3)
-        self.assertIn(
-            Article.reference_type,
-            {reference.ref_type for reference in references},
-        )
+        self.assertEqual(len(repository.find_all()), 8)
 
     def test_warm_up_does_not_add_examples_to_nonempty_database(self):
         existing_reference = ReferenceDTO(
