@@ -3,7 +3,14 @@ from dataclasses import asdict
 from sqlite3 import Connection
 
 from refmanager.db.schema import CREATE_REFERENCES_TABLE_SQL
-from refmanager.models.reference import Article, Book, Website
+from refmanager.models.reference import (
+    Article,
+    Book,
+    Conference,
+    Reference,
+    Thesis,
+    Website,
+)
 from refmanager.models.reference_dto import ReferenceDTO
 
 
@@ -62,33 +69,79 @@ def warm_up_database(connection: Connection) -> int:
         ReferenceDTO(
             ref_id=uuid.uuid7(),
             ref_type=Article.reference_type,
-            title="A Sample Article for BibTeX Export",
-            author="Alex Example",
-            year=2025,
-            journal="Journal of Example Studies",
-            volume="1",
+            title="Cognitive apprenticeship: making thinking visible",
+            author="Allan Collins and John Seely Brown and Ann Holum",
+            year=1991,
+            journal="American Educator",
+            volume="6",
             issue="1",
-            pages="1-10",
+            pages="38-46",
             tags="example,sample",
         ),
         ReferenceDTO(
             ref_id=uuid.uuid7(),
             ref_type=Book.reference_type,
             title="An Introduction to Reference Management",
-            author="Jamie Example",
+            author="Josh Brookes",
             year=2023,
-            publisher="Example Press",
+            publisher="Academic Examples Press",
             tags="example,introduction",
         ),
         ReferenceDTO(
             ref_id=uuid.uuid7(),
             ref_type=Website.reference_type,
             title="Reference Manager Project",
-            author="Project Team",
+            author="Projects Development Ltd",
             year=2025,
             url="https://example.com/",
-            accessed_on="1970-01-01",
+            accessed_on="2026-12-01",
             tags="example,online",
+        ),
+        ReferenceDTO(
+            ref_id=uuid.uuid7(),
+            ref_type=Conference.reference_type,
+            title="Extreme Apprenticeship Method in Teaching Programming for Beginners",
+            author="Arto Vihavainen and Matti Paksula and Matti Luukkainen",
+            year=2011,
+            proceedings="SIGCSE '11: Proceedings of the 42nd SIGCSE technical symposium "
+            + "on Computer science education",
+            tags="example,sample",
+        ),
+        ReferenceDTO(
+            ref_id=uuid.uuid7(),
+            ref_type=Website.reference_type,
+            title="OCI Image Format Specification",
+            author="Open Container Initiative",
+            year=2025,
+            url="https://specs.opencontainers.org/image-spec/?v=v1.1.1",
+            accessed_on="2026-05-31",
+            tags="example,sample,container",
+        ),
+        ReferenceDTO(
+            ref_id=uuid.uuid7(),
+            ref_type=Book.reference_type,
+            title="Clean Code: A Handbook of Agile Software Craftsmanship",
+            author="Robert Martin",
+            year=2008,
+            publisher="Prentice Hall",
+            tags="example,sample",
+        ),
+        ReferenceDTO(
+            ref_id=uuid.uuid7(),
+            ref_type=Thesis.reference_type,
+            title="My Example Thesis",
+            author="Maija Meikäläinen",
+            year=2000,
+            institution="University of Jyväskylä",
+            tags="example,sample",
+        ),
+        ReferenceDTO(
+            ref_id=uuid.uuid7(),
+            ref_type=Reference.reference_type,
+            title="Mastering General References",
+            author="Matti Meikäläinen",
+            year=2000,
+            tags="example,sample",
         ),
     )
     records = []
