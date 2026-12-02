@@ -33,11 +33,11 @@ _REFERENCE_UPDATE_LIST = ", ".join(
 # Create references table to the database
 CREATE_REFERENCES_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS "references" (
-    reference_id TEXT PRIMARY KEY,
-    type TEXT,
-    title TEXT,
-    author TEXT,
-    year INTEGER,
+    reference_id TEXT NOT NULL PRIMARY KEY,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    author TEXT NOT NULL,
+    year INTEGER NOT NULL,
     publisher TEXT,
     journal TEXT,
     volume TEXT,
