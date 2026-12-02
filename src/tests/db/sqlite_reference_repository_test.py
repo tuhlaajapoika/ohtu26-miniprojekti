@@ -57,8 +57,8 @@ class TestSqliteReferenceRepository(unittest.TestCase):
         inserted_count = warm_up_database(self._repository.get_db_connection())
         _saved_references = self._repository.find_all()
 
-        self.assertEqual(inserted_count, 8)
-        self.assertEqual(len(_saved_references), 8)
+        self.assertEqual(inserted_count, 10)
+        self.assertEqual(len(_saved_references), 10)
 
         # Check that we have samples of all the types
         _saved_ref_types = {reference.ref_type for reference in _saved_references}
@@ -68,13 +68,13 @@ class TestSqliteReferenceRepository(unittest.TestCase):
             warm_up_database(self._repository.get_db_connection()),
             0,
         )
-        self.assertEqual(len(self._repository.find_all()), 8)
+        self.assertEqual(len(self._repository.find_all()), 10)
 
     def test_repository_warms_up_empty_database_by_default(self):
         repository = SqliteReferenceRepository(self._db_file)
         self.addCleanup(repository.close)
 
-        self.assertEqual(len(repository.find_all()), 8)
+        self.assertEqual(len(repository.find_all()), 10)
 
     def test_warm_up_does_not_add_examples_to_nonempty_database(self):
         existing_reference = ReferenceDTO(
