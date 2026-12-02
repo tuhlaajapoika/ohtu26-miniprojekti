@@ -4,28 +4,36 @@ from refmanager.feature.export.reference_exporter import (
     BibtexReferenceExporter,
     ReferenceExporter,
 )
-from refmanager.models.reference import Article
 from refmanager.models.reference_dto import ReferenceDTO
 
 
 class ReferenceExportService:  # pylint: disable=too-few-public-methods
-    """Select references for export and delegate format serialization."""
+    """Select references for export and delegate format serialization.
 
-    def __init__(self, repository, exporter: ReferenceExporter | None = None) -> None:
+    Defaults to exporting in BibTex format.
+    """
+
+    def __init__(
+        self, io, repository, exporter: ReferenceExporter | None = None
+    ) -> None:
+        self.io = io
         self.repository = repository
         self.exporter = exporter or BibtexReferenceExporter()
 
-    def export_by_type(
+    def export(
         self,
-        ref_type: str,
         destination: TextIO,
         tags: list[str] | None = None,
     ) -> int:
-        """Export references of one type and return the number exported."""
-        if ref_type != Article.reference_type:
-            raise NotImplementedError(
-                f"Export is not implemented for reference type: {ref_type}"
-            )
+        """Export all references or the ones containing a tag
+
+        Args:
+            destination (TextIO): typed destination, for eg. a path or a string
+            tags (list[str] | None, optional): tag to match references with. Defaults to None.
+
+        Returns:
+            int: the number of the exported references
+        """
 
         requested_tags = {
             tag.strip().casefold()
@@ -33,16 +41,14 @@ class ReferenceExportService:  # pylint: disable=too-few-public-methods
             for tag in item.split(",")
             if tag.strip()
         }
-        references: list[ReferenceDTO] = [
-            reference
-            for reference in self.repository.find_all()
-            if reference.ref_type == ref_type
-            and (
-                not requested_tags
-                or requested_tags.intersection(
-                    tag.strip().casefold() for tag in reference.tags.split(",")
-                )
-            )
-        ]
+        references: list[ReferenceDTO] = []
+        for reference in self.repository.find_all():
+            reference_tags = {
+                tag.strip().casefold()
+                for tag in reference.tags.split(",")
+                if tag.strip()
+            }
+            if not requested_tags or requested_tags.intersection(reference_tags):
+                references.append(reference)
         self.exporter.export(references, destination)
         return len(references)

@@ -5,7 +5,6 @@ from pathlib import Path
 from refmanager.config import DEFAULT_EXPORT_FILE
 from refmanager.exceptions import UserQuitException
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
-from refmanager.models.reference import Article
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
 from refmanager.services.reference_dto_formatter import format_reference_dto
@@ -96,15 +95,13 @@ class ReferenceRunner:
 
     def _export_references(self, export_path, tags):
         _ref_export_service = ReferenceExportService(
-            # io=self.io,
+            io=self.io,
             repository=self.repository,
             exporter=BibtexReferenceExporter(),
         )
         _path = Path(export_path)
         with _path.open("w", encoding="utf-8") as _dest:
-            _count = _ref_export_service.export_by_type(
-                Article.reference_type, _dest, tags
-            )
+            _count = _ref_export_service.export(_dest, tags)
         self.io.write(f"Viitteet viety tiedostoon {_path} ({_count} kpl).")
 
     def _select_reference_to_delete(self):

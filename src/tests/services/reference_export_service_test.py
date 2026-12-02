@@ -1,86 +1,142 @@
 import unittest
-import uuid
 from io import StringIO
+from uuid import uuid7
 
 from bibtexparser import entrypoint
 
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
 from refmanager.models.reference import Article, Book
-from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.services.reference_export_service import ReferenceExportService
-
-
-def make_reference(ref_type=Article.reference_type, **fields):
-    values = {
-        "ref_id": uuid.uuid7(),
-        "ref_type": ref_type,
-        "title": "A study of references",
-        "author": "Meikäläinen Matti",
-        "year": 2025,
-    }
-    values.update(fields)
-    return ReferenceDTO(**values)
-
-
-class FakeRepository:  # pylint: disable=too-few-public-methods
-    def __init__(self, references):
-        self.references = references
-
-    def find_all(self):
-        return list(self.references)
+from stub_io import StubIO
+from tests.fake import FakeIO, FakeRepository, make_fake_ref
 
 
 class TestReferenceExportService(unittest.TestCase):
-    def test_selects_articles_before_export(self):
-        article = make_reference()
-        book = make_reference(ref_type=Book.reference_type)
+    def test_exports_all_references_when_no_tags_are_specified(self):
+        article_java = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Article.reference_type,
+            author="Meikäläinen Matti",
+            title="A Study of The References",
+            year=2025,
+            tags="code, java",
+        )
+        article_python = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Article.reference_type,
+            author="Meikäläinen Matti",
+            title="The Last Study of The References",
+            year=2026,
+            tags="code, python",
+        )
+        book = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Book.reference_type,
+            author="Mustonen Mikko",
+            year=2025,
+            tags="linux",
+        )
+        _repo = FakeRepository([article_java, article_python, book])
         destination = StringIO()
         service = ReferenceExportService(
-            FakeRepository([article, book]),
-            BibtexReferenceExporter(),
+            io=FakeIO([]),
+            repository=_repo,
+            exporter=BibtexReferenceExporter(),
         )
 
-        count = service.export_by_type(Article.reference_type, destination)
+        count = service.export(destination)
 
-        self.assertEqual(count, 1)
+        self.assertEqual(count, 3)
         library = entrypoint.parse_string(destination.getvalue())
         self.assertEqual(
             [entry.key for entry in library.entries],
-            [
-                "Meikäläinen2025",
-            ],
+            ["Meikäläinen2025", "Meikäläinen2026", "Mustonen2025"],
         )
 
-    def test_rejects_unimplemented_types(self):
-        service = ReferenceExportService(
-            FakeRepository([make_reference(ref_type=Book.reference_type)]),
-            BibtexReferenceExporter(),
+    def test_selects_many_references_with_one_tag(self):
+        article_java = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Article.reference_type,
+            author="Meikäläinen Matti",
+            title="A Study of The References",
+            year=2025,
+            tags="code, java",
         )
-
-        with self.assertRaisesRegex(
-            NotImplementedError, f"type: {Book.reference_type}"
-        ):
-            service.export_by_type(Book.reference_type, StringIO())
-
-    def test_selects_articles_matching_any_requested_tag(self):
-        tagged_article = make_reference(tags="python, export")
-        other_article = make_reference(tags="java")
-        book = make_reference(ref_type=Book.reference_type, tags="export")
+        article_python = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Article.reference_type,
+            author="Meikäläinen Matti",
+            title="The Last Study of The References",
+            year=2026,
+            tags="code, python",
+        )
+        book = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Book.reference_type,
+            author="Mustonen Mikko",
+            year=2025,
+            tags="linux",
+        )
         destination = StringIO()
         service = ReferenceExportService(
-            FakeRepository([tagged_article, other_article, book]),
-            BibtexReferenceExporter(),
+            io=StubIO(),
+            repository=FakeRepository([article_java, article_python, book]),
+            exporter=BibtexReferenceExporter(),
         )
 
-        count = service.export_by_type(
-            Article.reference_type,
+        count = service.export(
             destination,
-            tags=["missing", "EXPORT"],
+            tags=["code"],
         )
-
-        self.assertEqual(count, 1)
+        self.assertEqual(count, 2)
         library = entrypoint.parse_string(destination.getvalue())
+        self.assertEqual(library.entries[0].entry_type, "article")
+        self.assertEqual(library.entries[1].entry_type, "article")
         self.assertEqual(
             [entry.key for entry in library.entries],
-            ["Meikäläinen2025"],
+            ["Meikäläinen2025", "Meikäläinen2026"],
+        )
+
+    def test_selects_many_references_with_multiple_tags(self):
+        article_java = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Article.reference_type,
+            author="Meikäläinen Matti",
+            title="A Study of The References",
+            year=2025,
+            tags="code, java",
+        )
+        article_python = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Article.reference_type,
+            author="Meikäläinen Matti",
+            title="The Last Study of The References",
+            year=2026,
+            tags="code, python",
+        )
+        book = make_fake_ref(
+            ref_id=uuid7,
+            author="Mustonen Mikko",
+            year=2025,
+            tags="linux",
+        )
+        destination = StringIO()
+        service = ReferenceExportService(
+            io=StubIO(),
+            repository=FakeRepository([article_java, article_python, book]),
+            exporter=BibtexReferenceExporter(),
+        )
+
+        count = service.export(
+            destination,
+            tags=["code", "LINUX"],
+        )
+        self.assertEqual(count, 3)
+        library = entrypoint.parse_string(destination.getvalue())
+        self.assertEqual(library.entries[0].entry_type, "article")
+        self.assertEqual(library.entries[1].entry_type, "article")
+        self.assertEqual(library.entries[2].entry_type, "book")
+        self.assertEqual(
+            [entry.key for entry in library.entries],
+            ["Meikäläinen2025", "Meikäläinen2026", "Mustonen2025"],
         )

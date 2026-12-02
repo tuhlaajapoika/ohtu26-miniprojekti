@@ -1,20 +1,54 @@
 import unittest
 from io import StringIO
+from uuid import uuid7
 
 from bibtexparser import entrypoint
 
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
-from refmanager.models.reference import Book
-from tests.services.reference_export_service_test import make_reference
+from refmanager.models.reference import Article
+from tests.fake import make_fake_ref
 
 
 class TestBibtexReferenceExporter(unittest.TestCase):
     def setUp(self):
         self.exporter = BibtexReferenceExporter()
 
+    def test_serializes_library_as_valid_bibtex(self):
+        reference = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Article.reference_type,
+            author="Matson Matti",
+            title="A Magnificent Title",
+            year=2025,
+        )
+        destination = StringIO()
+
+        self.exporter.export([reference], destination)
+        library = entrypoint.parse_string(destination.getvalue())
+
+        self.assertEqual(len(library.entries), 1)
+        self.assertEqual(library.entries[0].entry_type, "article")
+        self.assertEqual(library.entries[0].key, "Matson2025")
+        self.assertEqual(
+            library.entries[0].fields_dict["title"].value,
+            "A Magnificent Title",
+        )
+
+    def test_rejects_unimplemented_reference_types(self):
+        unknown_ref = make_fake_ref(ref_id=uuid7, ref_type="N/A")
+        with self.assertRaisesRegex(ValueError, "Unsupported reference type: N/A"):
+            self.exporter.to_entry(unknown_ref)
+
+    # BibTex Entry builders ----------------------------------------------------
+
     def test_maps_article_fields_to_bibtex_fields(self):
-        reference = make_reference(
-            journal="Journal of Examples",
+        reference = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Article.reference_type,
+            title="A Study of The References",
+            author="Meikäläinen Matti",
+            year=2025,
+            journal="The Journal of Examples",
             volume="12",
             issue="3",
             pages="45-67",
@@ -28,9 +62,9 @@ class TestBibtexReferenceExporter(unittest.TestCase):
             {key: field.value for key, field in entry.fields_dict.items()},
             {
                 "author": "Meikäläinen Matti",
-                "title": "A study of references",
+                "title": "A Study of The References",
                 "year": "2025",
-                "journal": "Journal of Examples",
+                "journal": "The Journal of Examples",
                 "volume": "12",
                 "number": "3",
                 "pages": "45-67",
@@ -38,37 +72,25 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         )
 
     def test_omits_empty_optional_fields(self):
-        entry = self.exporter.to_entry(make_reference())
+        reference = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Article.reference_type,
+            title="A Study of The References",
+            author="Meikäläinen Matti",
+            year=2025,
+            journal="The Journal of Examples",
+        )
+        entry = self.exporter.to_entry(reference)
 
+        self.assertEqual(len(reference.pages), 0)
         self.assertEqual(
             set(entry.fields_dict),
-            {"author", "title", "year"},
+            {"author", "title", "journal", "year"},
         )
-
-    def test_serializes_library_as_valid_bibtex(self):
-        reference = make_reference()
-        destination = StringIO()
-
-        self.exporter.export([reference], destination)
-
-        library = entrypoint.parse_string(destination.getvalue())
-        self.assertEqual(len(library.entries), 1)
-        self.assertEqual(library.entries[0].entry_type, "article")
-        self.assertEqual(library.entries[0].key, "Meikäläinen2025")
-        self.assertEqual(
-            library.entries[0].fields_dict["title"].value,
-            "A study of references",
-        )
-
-    def test_rejects_non_article_types(self):
-        with self.assertRaisesRegex(
-            ValueError, f"does not support type: {Book.reference_type}"
-        ):
-            self.exporter.to_entry(make_reference(ref_type=Book.reference_type))
 
     def test_rejects_unsaved_references_without_ids(self):
         with self.assertRaisesRegex(ValueError, "without a saved reference id"):
-            self.exporter.to_entry(make_reference(ref_id=None))
+            self.exporter.to_entry(make_fake_ref(ref_id=None))
 
     def test_key_generation_parses_author_field_correctly(self):
         cases = (
@@ -89,7 +111,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
 
         for author, year, expected_name in cases:
             with self.subTest(author=author):
-                reference = make_reference(author=author, year=year)
+                reference = make_fake_ref(ref_id=uuid7, author=author, year=year)
 
                 entry = self.exporter.to_entry(reference)
 
@@ -97,3 +119,6 @@ class TestBibtexReferenceExporter(unittest.TestCase):
                     entry.key,
                     f"{expected_name}{year}",
                 )
+
+    def test_handles_entry_key_collision(self):
+        """Test BibTex entry key collision when refs' author and year create the same keys"""
