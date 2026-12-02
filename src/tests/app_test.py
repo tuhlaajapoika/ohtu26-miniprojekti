@@ -204,7 +204,7 @@ class TestApp(unittest.TestCase):
         self.assertIn("A matching article", bibtex)
         self.assertNotIn("An untagged article", bibtex)
         self.assertIn(
-            f"Artikkeliviitteet viety tiedostoon {output_path} (1 kpl).",
+            f"Viitteet viety tiedostoon {output_path} (1 kpl).",
             self._io.outputs[-1],
         )
 

@@ -8,37 +8,24 @@ from unittest.mock import patch
 from refmanager.db.sqlite_reference_repository import SqliteReferenceRepository
 from refmanager.exceptions import UserQuitException
 from refmanager.index import main
-from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.services.reference_editing import edit_reference
 from refmanager.services.reference_runner import EXTRA_FIELDS, ReferenceRunner
 from stub_io import StubIO
-from tests.services.reference_listing_test import make_ref
-
-
-class FakeRepository:  # pylint: disable=too-few-public-methods
-    """Korvaa oikean tietokannan testeissä."""
-
-    def __init__(self, references):
-        self._references = list(references)
-        self.saved = []
-
-    def find_all(self):
-        return list(self._references)
-
-    def save(self, dto: ReferenceDTO):
-        self.saved.append(dto)
-        for index, existing in enumerate(self._references):
-            if existing.ref_id == dto.ref_id:
-                self._references[index] = dto
-                return dto.ref_id
-        self._references.append(dto)
-        return dto.ref_id
+from tests.fake import FakeRepository, make_fake_ref
 
 
 class TestEditReferenceRequirements(unittest.TestCase):
-
     def test_runner_edit_command_updates_reference(self):
-        repo = FakeRepository([make_ref("1", "Matti Meikäläinen", 2020, "Vanha")])
+        repo = FakeRepository(
+            [
+                make_fake_ref(
+                    ref_id="1",
+                    author="Matti Meikäläinen",
+                    year=2020,
+                    title="Vanha",
+                )
+            ]
+        )
         io = StubIO(["1", "Uusi otsikko", "", "", ""])
         runner = ReferenceRunner(repo, io)
 
@@ -78,7 +65,9 @@ class TestEditReferenceRequirements(unittest.TestCase):
 
     def test_edit_retains_values_on_empty_enter(self):
         original = replace(
-            make_ref("1", "Aino Kirjoittaja", 2021, "Kirja"),
+            make_fake_ref(
+                ref_id="1", author="Aino Kirjoittaja", year=2021, title="Kirja"
+            ),
             publisher="Otava",
         )
         repo = FakeRepository([original])
@@ -95,7 +84,9 @@ class TestEditReferenceRequirements(unittest.TestCase):
         self.assertEqual(saved.publisher, "Otava")
 
     def test_edit_retries_invalid_year_and_shows_ei_asetettu(self):
-        original = make_ref("1", "Tekijä", 2020, "Otsikko")
+        original = make_fake_ref(
+            ref_id="1", author="Tekijä", year=2020, title="Otsikko"
+        )
         repo = FakeRepository([original])
         io = StubIO(["1", "", "", "abc", "2024", "WSOY"])
 
@@ -116,7 +107,9 @@ class TestEditReferenceRequirements(unittest.TestCase):
         self.assertEqual(repo.saved, [])
 
     def test_status_on_invalid_selection_then_valid(self):
-        repo = FakeRepository([make_ref("1", "Tekijä", 2020, "Otsikko")])
+        repo = FakeRepository(
+            [make_fake_ref(ref_id="1", author="Tekijä", year=2020, title="Otsikko")]
+        )
         io = StubIO(["99", "1", "Päivitetty", "", "", ""])
 
         edit_reference(repo, io, EXTRA_FIELDS)
@@ -125,7 +118,9 @@ class TestEditReferenceRequirements(unittest.TestCase):
         self.assertIn("Viite päivitetty.", io.outputs)
 
     def test_status_quits_on_zero_and_quit(self):
-        repo = FakeRepository([make_ref("1", "Tekijä", 2020, "Otsikko")])
+        repo = FakeRepository(
+            [make_fake_ref(ref_id="1", author="Tekijä", year=2020, title="Otsikko")]
+        )
 
         with self.assertRaises(UserQuitException):
             edit_reference(repo, StubIO(["0"]), EXTRA_FIELDS)
@@ -143,7 +138,9 @@ class TestEditReferenceRequirements(unittest.TestCase):
             db_file = str(Path(tmpdir) / "refs.db")
             ref_id = uuid.UUID("01950000-0000-7000-8000-000000000001")
             original = replace(
-                make_ref(ref_id, "Aino Kirjoittaja", 2023, "Alkuperäinen"),
+                make_fake_ref(
+                    ref_id, author="Aino Kirjoittaja", year=2023, title="Alkuperäinen"
+                ),
                 publisher="WSOY",
             )
 
@@ -165,7 +162,13 @@ class TestEditReferenceRequirements(unittest.TestCase):
             self.assertEqual(refs[0].publisher, "Tammi")
 
     def test_runner_supports_edit_command(self):
-        repo = FakeRepository([make_ref("1", "Matti Meikäläinen", 2020, "Vanha")])
+        repo = FakeRepository(
+            [
+                make_fake_ref(
+                    ref_id="1", author="Matti Meikäläinen", year=2020, title="Vanha"
+                )
+            ]
+        )
         io = StubIO(["1", "Uusi", "", "", ""])
         runner = ReferenceRunner(repo, io)
 
@@ -179,7 +182,9 @@ class TestEditReferenceRequirements(unittest.TestCase):
             db_path = str(Path(tmpdir) / "cli_refs.db")
             ref_id = uuid.UUID("01950000-0000-7000-8000-000000000002")
             original = replace(
-                make_ref(ref_id, "Tekijä", 2021, "Ennen CLI:tä"),
+                make_fake_ref(
+                    ref_id=ref_id, author="Tekijä", year=2021, title="Ennen CLI:tä"
+                ),
                 publisher="Otava",
             )
             with SqliteReferenceRepository(db_file=db_path, warm_up=False) as repo:
@@ -202,7 +207,9 @@ class TestEditReferenceRequirements(unittest.TestCase):
                 self.assertEqual(refs[0].publisher, "Tammi")
 
     def test_status_shows_selection_prompt_and_editing_banner(self):
-        repo = FakeRepository([make_ref("1", "Tekijä", 2020, "Otsikko")])
+        repo = FakeRepository(
+            [make_fake_ref(ref_id="1", author="Tekijä", year=2020, title="Otsikko")]
+        )
         io = StubIO(["1", "Uusi otsikko", "", "", ""])
 
         edit_reference(repo, io, EXTRA_FIELDS)
@@ -219,8 +226,15 @@ class TestEditReferenceRequirements(unittest.TestCase):
             db_file = str(Path(tmpdir) / "multi_refs.db")
             id_first = uuid.UUID("01950000-0000-7000-8000-000000000011")
             id_second = uuid.UUID("01950000-0000-7000-8000-000000000012")
-            first_ref = make_ref(id_first, "Ensimmäinen Tekijä", 2019, "Eka kirja")
-            second_ref = make_ref(id_second, "Toinen Tekijä", 2020, "Toka kirja")
+            first_ref = make_fake_ref(
+                ref_id=id_first,
+                author="Ensimmäinen Tekijä",
+                year=2019,
+                title="Eka kirja",
+            )
+            second_ref = make_fake_ref(
+                ref_id=id_second, author="Toinen Tekijä", year=2020, title="Toka kirja"
+            )
 
             with SqliteReferenceRepository(db_file=db_file, warm_up=False) as repo:
                 repo.save(first_ref)
@@ -240,12 +254,15 @@ class TestEditReferenceRequirements(unittest.TestCase):
                 self.assertEqual(refs[id_second].year, 2024)
 
     def test_edit_does_not_save_when_cancelled(self):
-        repo = FakeRepository([make_ref("1", "Tekijä", 2020, "Otsikko")])
+        repo = FakeRepository(
+            [make_fake_ref(ref_id="1", author="Tekijä", year=2020, title="Otsikko")]
+        )
 
         with self.assertRaises(UserQuitException):
             edit_reference(repo, StubIO(["1", "0"]), EXTRA_FIELDS)
 
         self.assertEqual(repo.saved, [])
+
 
 if __name__ == "__main__":
     unittest.main()

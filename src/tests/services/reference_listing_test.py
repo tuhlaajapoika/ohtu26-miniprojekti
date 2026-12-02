@@ -1,43 +1,15 @@
 import unittest
 from dataclasses import replace
 
-from refmanager.models.reference_dto import ReferenceDTO
+from refmanager.models.reference import Article, Conference, Thesis
 from refmanager.services.reference_listing import (
     filter_references,
     list_references,
     sort_references,
 )
 from stub_io import StubIO
-
-
-class FakeRepository:  # pylint: disable=too-few-public-methods
-    """Korvaa oikean tietokannan testeissä."""
-
-    def __init__(self, references):
-        self._references = references
-
-    def find_all(self):
-        return list(self._references)
-
-
-def make_ref(ref_id, author, year, title="Title"):
-    return ReferenceDTO(
-        ref_id=ref_id,
-        ref_type="Kirja",
-        title=title,
-        author=author,
-        year=year,
-        publisher="",
-        journal="",
-        volume="",
-        issue="",
-        pages="",
-        url="",
-        accessed_on="",
-        proceedings="",
-        institution="",
-        thesis_type="",
-    )
+from tests.fake import make_fake_ref
+from tests.services.reference_runner_test import FakeRepository
 
 
 class TestSortReferences(unittest.TestCase):
@@ -45,33 +17,73 @@ class TestSortReferences(unittest.TestCase):
         self.assertEqual(sort_references([]), [])
 
     def test_sorted_by_author_ignoring_case(self):
-        refs = [make_ref(1, "martin", 2008), make_ref(2, "Collins", 1991)]
+        refs = [
+            make_fake_ref(ref_id=1, author="martin", year=2008),
+            make_fake_ref(ref_id=2, author="Collins", year=1991),
+        ]
         self.assertEqual([r.ref_id for r in sort_references(refs)], [2, 1])
 
     def test_same_author_sorted_by_year(self):
-        refs = [make_ref(1, "Martin", 2010), make_ref(2, "Martin", 2008)]
+        refs = [
+            make_fake_ref(ref_id=1, author="Martin", year=2010),
+            make_fake_ref(ref_id=2, author="Martin", year=2008),
+        ]
         self.assertEqual([r.ref_id for r in sort_references(refs)], [2, 1])
 
     def test_same_author_and_year_sorted_by_title(self):
-        refs = [make_ref(1, "Martin", 2008, "B"), make_ref(2, "Martin", 2008, "a")]
+        refs = [
+            make_fake_ref(ref_id=1, author="Martin", year=2008, title="B"),
+            make_fake_ref(ref_id=2, author="Martin", year=2008, title="a"),
+        ]
         self.assertEqual([r.ref_id for r in sort_references(refs)], [2, 1])
 
     def test_sorted_by_surname_not_first_name(self):
         refs = [
-            make_ref(1, "Arto Vihavainen", 2011),
-            make_ref(2, "Robert Martin", 2008),
-            make_ref(3, "Allan Collins", 1991),
+            make_fake_ref(
+                ref_id=1,
+                author="Arto Vihavainen",
+                year=2011,
+            ),
+            make_fake_ref(
+                ref_id=2,
+                author="Robert Martin",
+                year=2008,
+            ),
+            make_fake_ref(
+                ref_id=3,
+                author="Allan Collins",
+                year=1991,
+            ),
         ]
         self.assertEqual([r.ref_id for r in sort_references(refs)], [3, 2, 1])
 
     def test_surname_first_format_sorted_by_surname(self):
-        refs = [make_ref(1, "Martin, Robert", 2008), make_ref(2, "Allan Collins", 1991)]
+        refs = [
+            make_fake_ref(
+                ref_id=1,
+                author="Martin, Robert",
+                year=2008,
+            ),
+            make_fake_ref(
+                ref_id=2,
+                author="Allan Collins",
+                year=1991,
+            ),
+        ]
         self.assertEqual([r.ref_id for r in sort_references(refs)], [2, 1])
 
     def test_multiple_authors_sorted_by_first_author_surname(self):
         refs = [
-            make_ref(1, "Arto Vihavainen and Matti Paksula", 2011),
-            make_ref(2, "Robert Martin", 2008),
+            make_fake_ref(
+                ref_id=1,
+                author="Arto Vihavainen and Matti Paksula",
+                year=2011,
+            ),
+            make_fake_ref(
+                ref_id=2,
+                author="Robert Martin",
+                year=2008,
+            ),
         ]
         self.assertEqual([r.ref_id for r in sort_references(refs)], [2, 1])
 
@@ -81,23 +93,33 @@ class TestListReferences(unittest.TestCase):
         io = StubIO()
         repo = FakeRepository(
             [
-                make_ref(1, "Martin", 2008, "Clean Code"),
-                make_ref(2, "Collins", 1991, "Cognitive apprenticeship"),
+                make_fake_ref(
+                    ref_id=1,
+                    author="Martin",
+                    year=2008,
+                    title="Clean Code",
+                ),
+                make_fake_ref(
+                    ref_id=2,
+                    author="Collins",
+                    year=1991,
+                    title="Cognitive apprenticeship",
+                ),
             ]
         )
         list_references(repo, io)
         self.assertEqual(
             io.outputs,
             [
-                "[Kirja]: Collins. Cognitive apprenticeship. 1991",
-                "[Kirja]: Martin. Clean Code. 2008",
+                "[Kirja]: Collins. Cognitive apprenticeship. Test Publisher, 1991",
+                "[Kirja]: Martin. Clean Code. Test Publisher, 2008",
             ],
         )
 
     def test_uses_given_formatter(self):
         io = StubIO()
         list_references(
-            FakeRepository([make_ref(1, "Martin", 2008)]),
+            FakeRepository([make_fake_ref(ref_id=1, author="Martin", year=2008)]),
             io,
             formatter=lambda ref: ref.author.upper(),
         )
@@ -115,23 +137,47 @@ class TestListReferences(unittest.TestCase):
         io = StubIO()
         repo = FakeRepository(
             [
-                make_ref(1, "Martin Fowler", 2018, "Refactoring"),
-                make_ref(2, "Kent Beck", 1999, "Extreme Programming Explained"),
-                make_ref(3, "Robert C. Martin", 2008, "Clean Code"),
+                make_fake_ref(
+                    ref_id=1,
+                    author="Martin Fowler",
+                    year=2018,
+                    title="Refactoring",
+                ),
+                make_fake_ref(
+                    ref_id=2,
+                    author="Kent Beck",
+                    year=1999,
+                    title="Extreme Programming Explained",
+                ),
+                make_fake_ref(
+                    ref_id=3,
+                    author="Robert C. Martin",
+                    year=2008,
+                    title="Clean Code",
+                ),
             ]
         )
         list_references(repo, io, filters={"author": "martin"})
         self.assertEqual(
             io.outputs,
             [
-                "[Kirja]: Martin Fowler. Refactoring. 2018",
-                "[Kirja]: Robert C. Martin. Clean Code. 2008",
+                "[Kirja]: Martin Fowler. Refactoring. Test Publisher, 2018",
+                "[Kirja]: Robert C. Martin. Clean Code. Test Publisher, 2008",
             ],
         )
 
     def test_no_matching_references_writes_no_matches_message(self):
         io = StubIO()
-        repo = FakeRepository([make_ref(1, "Robert C. Martin", 2008, "Clean Code")])
+        repo = FakeRepository(
+            [
+                make_fake_ref(
+                    ref_id=1,
+                    author="Robert C. Martin",
+                    year=2008,
+                    title="Clean Code",
+                )
+            ]
+        )
         list_references(repo, io, filters={"year": 1999})
         self.assertEqual(io.outputs, ["Hakuehtoja vastaavia viitteitä ei löytynyt."])
 
@@ -147,8 +193,18 @@ class TestListReferences(unittest.TestCase):
         io = StubIO()
         repo = FakeRepository(
             [
-                make_ref(1, "Robert C. Martin", 2008, "Clean Code"),
-                make_ref(2, "Kent Beck", 1999, "Extreme Programming Explained"),
+                make_fake_ref(
+                    ref_id=1,
+                    author="Robert C. Martin",
+                    year=2008,
+                    title="Clean Code",
+                ),
+                make_fake_ref(
+                    ref_id=2,
+                    author="Kent Beck",
+                    year=1999,
+                    title="Extreme Programming Explained",
+                ),
             ]
         )
         list_references(repo, io, filters={})
@@ -161,41 +217,63 @@ class FilterReferencesTestCase(unittest.TestCase):
     def setUp(self):
         self.refs = [
             replace(
-                make_ref(1, "Robert C. Martin", 2008, "Clean Code"),
+                make_fake_ref(
+                    ref_id=1, author="Robert C. Martin", year=2008, title="Clean Code"
+                ),
                 publisher="Prentice Hall",
             ),
             replace(
-                make_ref(2, "Kent Beck", 1999, "Extreme Programming Explained"),
-                publisher="Addison-Wesley",
-            ),
-            replace(
-                make_ref(3, "Martin Fowler", 2018, "Refactoring"),
-                publisher="Addison-Wesley",
-            ),
-            replace(
-                make_ref(
-                    4, "Kent Beck", 1999, "Embracing Change with Extreme Programming"
+                make_fake_ref(
+                    ref_id=2,
+                    author="Kent Beck",
+                    year=1999,
+                    title="Extreme Programming Explained",
                 ),
-                ref_type="Artikkeli",
+                publisher="Addison-Wesley",
+            ),
+            replace(
+                make_fake_ref(
+                    ref_id=3, author="Martin Fowler", year=2018, title="Refactoring"
+                ),
+                publisher="Addison-Wesley",
+            ),
+            replace(
+                make_fake_ref(
+                    ref_id=4,
+                    author="Kent Beck",
+                    year=1999,
+                    title="Embracing Change with Extreme Programming",
+                ),
+                ref_type=Article.reference_type,
                 journal="Computer",
                 volume="32",
                 issue="10",
             ),
             replace(
-                make_ref(5, "Ken Schwaber", 1997, "SCRUM Development Process"),
-                ref_type="Konferenssijulkaisu",
+                make_fake_ref(
+                    ref_id=5,
+                    author="Ken Schwaber",
+                    year=1997,
+                    title="SCRUM Development Process",
+                ),
+                ref_type=Conference.reference_type,
                 proceedings="Business Object Design and Implementation",
             ),
             replace(
-                make_ref(6, "Aino Virtanen", 2024, "Ketterät menetelmät opetuksessa"),
-                ref_type="Opinnäytetyö tai väitöskirja",
+                make_fake_ref(
+                    ref_id=6,
+                    author="Aino Virtanen",
+                    year=2024,
+                    title="Ketterät menetelmät opetuksessa",
+                ),
+                ref_type=Thesis.reference_type,
                 institution="Helsingin yliopisto",
                 thesis_type="pro gradu",
             ),
         ]
 
     def _ids(self, references):
-        return [ref.ref_id for ref in references]
+        return [_ref.ref_id for _ref in references]
 
 
 class TestFilterReferences(FilterReferencesTestCase):
@@ -292,7 +370,7 @@ class TestFilterReferencesByTag(FilterReferencesTestCase):
             5: "ketterä,scrum",
             6: "",
         }
-        self.refs = [replace(ref, tags=tags_by_id[ref.ref_id]) for ref in self.refs]
+        self.refs = [replace(_ref, tags=tags_by_id[_ref.ref_id]) for _ref in self.refs]
 
     def test_filter_by_single_tag(self):
         result = filter_references(self.refs, tags=["laatu"])

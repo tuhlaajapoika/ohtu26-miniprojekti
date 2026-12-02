@@ -52,9 +52,6 @@ class ReferenceRunner:
     def __init__(self, repository, io):
         self.repository = repository
         self.io = io
-        self.export_service = ReferenceExportService(
-            repository, BibtexReferenceExporter()
-        )
 
     def run(
         self,
@@ -80,7 +77,7 @@ class ReferenceRunner:
                     filters={**(filters or {}), "tags": tags},
                 )
             case "export":
-                self.export_references(export_path, tags=tags)
+                self._export_references(export_path, tags)
             case "quit":
                 raise UserQuitException("Quitting the program.")
 
@@ -97,20 +94,18 @@ class ReferenceRunner:
 
         self._when_deleting_reference(reference)
 
-    def export_references(
-        self,
-        export_path: str = DEFAULT_EXPORT_FILE,
-        tags: list[str] | None = None,
-    ):
-        """Export article references to a BibTeX file."""
-        path = Path(export_path)
-        with path.open("w", encoding="utf-8") as destination:
-            count = self.export_service.export_by_type(
-                Article.reference_type,
-                destination,
-                tags=tags,
+    def _export_references(self, export_path, tags):
+        _ref_export_service = ReferenceExportService(
+            # io=self.io,
+            repository=self.repository,
+            exporter=BibtexReferenceExporter(),
+        )
+        _path = Path(export_path)
+        with _path.open("w", encoding="utf-8") as _dest:
+            _count = _ref_export_service.export_by_type(
+                Article.reference_type, _dest, tags
             )
-        self.io.write(f"Artikkeliviitteet viety tiedostoon {path} ({count} kpl).")
+        self.io.write(f"Viitteet viety tiedostoon {_path} ({_count} kpl).")
 
     def _select_reference_to_delete(self):
 
