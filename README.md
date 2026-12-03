@@ -100,16 +100,8 @@ Kloonaa repositorio ja suorita `uv sync`. Ohjelma voidaan suorittaa komentorivil
 
 ```shell
 uv run refmanager
-# tai
-uv run python3 src/refmanager/index.py
-```
-
-tai venv-ympäristössä:
-
-```shell
+# tai venv-ympäristössä
 refmanager
-# tai
-python3 src/refmanager/index.py
 ```
 
 [Muita muistiinpanoja](/docs/development-notes.md)
