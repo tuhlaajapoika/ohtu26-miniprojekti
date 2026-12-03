@@ -26,7 +26,7 @@ class EntryTypeValueError(ValueError):
 @staticmethod
 def build_article_entry(reference: ReferenceDTO) -> Entry:
     """Convert one article DTO into a BibTeX entry."""
-    if reference.ref_type != Article.reference_type:
+    if reference.ref_type != Article.ref_type_label:
         raise EntryTypeValueError("@article", reference.ref_type)
 
     _journal_bib_field = reference.journal
@@ -55,7 +55,7 @@ def build_article_entry(reference: ReferenceDTO) -> Entry:
 @staticmethod
 def build_book_entry(reference: ReferenceDTO) -> Entry:
     """Convert one book DTO into a BibTeX entry."""
-    if reference.ref_type != Book.reference_type:
+    if reference.ref_type != Book.ref_type_label:
         raise EntryTypeValueError("@book", reference.ref_type)
 
     _publisher_bib_field = reference.publisher
@@ -81,7 +81,7 @@ def build_book_entry(reference: ReferenceDTO) -> Entry:
 @staticmethod
 def build_conference_entry(reference: ReferenceDTO) -> Entry:
     """Convert one conference DTO into a BibTeX entry."""
-    if reference.ref_type != Conference.reference_type:
+    if reference.ref_type != Conference.ref_type_label:
         raise EntryTypeValueError("@inproceedings", reference.ref_type)
 
     # BibTex uses booktitle instead of proceedings or journal.
@@ -112,7 +112,7 @@ def build_conference_entry(reference: ReferenceDTO) -> Entry:
 @staticmethod
 def build_thesis_entry(reference: ReferenceDTO) -> Entry:
     """Convert one thesis DTO into a BibTeX entry."""
-    if reference.ref_type != Thesis.reference_type:
+    if reference.ref_type != Thesis.ref_type_label:
         raise EntryTypeValueError("@phdthesis OR @mastersthesis", reference.ref_type)
 
     # regex search reference.thesis_type
@@ -163,7 +163,7 @@ def build_thesis_entry(reference: ReferenceDTO) -> Entry:
 @staticmethod
 def build_website_entry(reference: ReferenceDTO) -> Entry:
     """Convert one website DTO into a BibTeX entry."""
-    if reference.ref_type != Website.reference_type:
+    if reference.ref_type != Website.ref_type_label:
         raise EntryTypeValueError("@misc", reference.ref_type)
 
     # BibTex does not have "url".
@@ -187,7 +187,7 @@ def build_website_entry(reference: ReferenceDTO) -> Entry:
 @staticmethod
 def build_misc_entry(reference: ReferenceDTO) -> Entry:
     """Convert one generic reference DTO into a BibTeX entry."""
-    if reference.ref_type != Reference.reference_type:
+    if reference.ref_type != Reference.ref_type_label:
         raise EntryTypeValueError("@misc", reference.ref_type)
 
     # BibTex uses booktitle, not proceedings or journal.

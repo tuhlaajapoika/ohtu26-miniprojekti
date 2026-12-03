@@ -29,12 +29,12 @@ class BibtexReferenceExporter(ReferenceExporter):
 
     def __init__(self) -> None:
         self._builders = {
-            Article.reference_type: entry_builders.build_article_entry,
-            Book.reference_type: entry_builders.build_book_entry,
-            Conference.reference_type: entry_builders.build_conference_entry,
-            Reference.reference_type: entry_builders.build_misc_entry,
-            Thesis.reference_type: entry_builders.build_thesis_entry,
-            Website.reference_type: entry_builders.build_website_entry,
+            Article.ref_type_label: entry_builders.build_article_entry,
+            Book.ref_type_label: entry_builders.build_book_entry,
+            Conference.ref_type_label: entry_builders.build_conference_entry,
+            Reference.ref_type_label: entry_builders.build_misc_entry,
+            Thesis.ref_type_label: entry_builders.build_thesis_entry,
+            Website.ref_type_label: entry_builders.build_website_entry,
         }
 
     def export(self, references: Iterable[ReferenceDTO], destination: TextIO) -> None:

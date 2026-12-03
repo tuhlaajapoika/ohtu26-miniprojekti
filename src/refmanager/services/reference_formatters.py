@@ -27,7 +27,7 @@ class ListingReferenceFormatter:  # pylint: disable=too-few-public-methods
     def format(self, reference: Reference, type_label: str | None = None) -> str:
         """Render a reference; optionally override its displayed type label."""
 
-        _label = reference.reference_type if type_label is None else type_label
+        _label = reference.ref_type_label if type_label is None else type_label
         text = f"[{_label}]: {format_author_list(reference.author)}. {reference.title}."
         details = self._details(reference)
         # append details

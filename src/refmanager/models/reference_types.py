@@ -8,10 +8,10 @@ from refmanager.models.reference import (
 )
 
 REFERENCE_TYPES = {
-    Article: Article.reference_type,
-    Book: Book.reference_type,
-    Conference: Conference.reference_type,
-    Reference: Reference.reference_type,
-    Thesis: Thesis.reference_type,
-    Website: Website.reference_type,
+    Article: Article.ref_type_label,
+    Book: Book.ref_type_label,
+    Conference: Conference.ref_type_label,
+    Reference: Reference.ref_type_label,
+    Thesis: Thesis.ref_type_label,
+    Website: Website.ref_type_label,
 }

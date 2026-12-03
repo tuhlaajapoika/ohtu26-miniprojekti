@@ -178,7 +178,7 @@ class TestApp(unittest.TestCase):
         repository.save(
             ReferenceDTO(
                 ref_id=uuid.uuid7(),
-                ref_type=Article.reference_type,
+                ref_type=Article.ref_type_label,
                 title="A matching article",
                 author="A. Author",
                 year=2025,
@@ -188,7 +188,7 @@ class TestApp(unittest.TestCase):
         repository.save(
             ReferenceDTO(
                 ref_id=uuid.uuid7(),
-                ref_type=Article.reference_type,
+                ref_type=Article.ref_type_label,
                 title="An untagged article",
                 author="B. Author",
                 year=2024,

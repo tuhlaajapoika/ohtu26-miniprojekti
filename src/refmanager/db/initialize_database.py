@@ -68,7 +68,7 @@ def warm_up_database(connection: Connection) -> int:
     examples = (
         ReferenceDTO(
             ref_id=uuid.uuid7(),
-            ref_type=Article.reference_type,
+            ref_type=Article.ref_type_label,
             title="Cognitive apprenticeship: making thinking visible",
             author="Allan Collins and John Seely Brown and Ann Holum",
             year=1991,
@@ -80,7 +80,7 @@ def warm_up_database(connection: Connection) -> int:
         ),
         ReferenceDTO(
             ref_id=uuid.uuid7(),
-            ref_type=Article.reference_type,
+            ref_type=Article.ref_type_label,
             title="Computing Machinery and Intelligence",
             author="Alan M. Turing",
             year=1950,
@@ -90,7 +90,7 @@ def warm_up_database(connection: Connection) -> int:
         # From the BibTex docs, sample includes month and doi.
         ReferenceDTO(
             ref_id=uuid.uuid7(),
-            ref_type=Article.reference_type,
+            ref_type=Article.ref_type_label,
             title="The UNIX Time-Sharing System",
             author="Dennis M. Ritchie and Ken Thompson",
             year=1974,
@@ -104,7 +104,7 @@ def warm_up_database(connection: Connection) -> int:
         ),
         ReferenceDTO(
             ref_id=uuid.uuid7(),
-            ref_type=Book.reference_type,
+            ref_type=Book.ref_type_label,
             title="An Introduction to Reference Management",
             author="Josh Brookes",
             year=2023,
@@ -113,7 +113,7 @@ def warm_up_database(connection: Connection) -> int:
         ),
         ReferenceDTO(
             ref_id=uuid.uuid7(),
-            ref_type=Website.reference_type,
+            ref_type=Website.ref_type_label,
             title="Reference Manager Project",
             author="Projects Development Ltd",
             year=2025,
@@ -123,7 +123,7 @@ def warm_up_database(connection: Connection) -> int:
         ),
         ReferenceDTO(
             ref_id=uuid.uuid7(),
-            ref_type=Conference.reference_type,
+            ref_type=Conference.ref_type_label,
             title="Extreme Apprenticeship Method in Teaching Programming for Beginners",
             author="Arto Vihavainen and Matti Paksula and Matti Luukkainen",
             year=2011,
@@ -133,7 +133,7 @@ def warm_up_database(connection: Connection) -> int:
         ),
         ReferenceDTO(
             ref_id=uuid.uuid7(),
-            ref_type=Website.reference_type,
+            ref_type=Website.ref_type_label,
             title="OCI Image Format Specification",
             author="Open Container Initiative",
             year=2025,
@@ -143,7 +143,7 @@ def warm_up_database(connection: Connection) -> int:
         ),
         ReferenceDTO(
             ref_id=uuid.uuid7(),
-            ref_type=Book.reference_type,
+            ref_type=Book.ref_type_label,
             title="Clean Code: A Handbook of Agile Software Craftsmanship",
             author="Robert Martin",
             year=2008,
@@ -152,7 +152,7 @@ def warm_up_database(connection: Connection) -> int:
         ),
         ReferenceDTO(
             ref_id=uuid.uuid7(),
-            ref_type=Thesis.reference_type,
+            ref_type=Thesis.ref_type_label,
             title="My Example Thesis",
             author="Maija Meikäläinen",
             year=2000,
@@ -161,7 +161,7 @@ def warm_up_database(connection: Connection) -> int:
         ),
         ReferenceDTO(
             ref_id=uuid.uuid7(),
-            ref_type=Reference.reference_type,
+            ref_type=Reference.ref_type_label,
             title="Mastering General References",
             author="Matti Meikäläinen",
             year=2000,

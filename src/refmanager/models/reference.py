@@ -16,14 +16,14 @@ class Reference:
     tags: str = ""
     doi: str = ""
 
-    reference_type: ClassVar[str] = "Muu"
+    ref_type_label: ClassVar[str] = "Muu"
 
 
 @dataclass
 class Article(Reference):
     """An article reference."""
 
-    reference_type: ClassVar[str] = "Artikkeli"
+    ref_type_label: ClassVar[str] = "Artikkeli"
 
     journal: str = ""
     volume: str = ""
@@ -35,7 +35,7 @@ class Article(Reference):
 class Book(Reference):
     """A book reference."""
 
-    reference_type: ClassVar[str] = "Kirja"
+    ref_type_label: ClassVar[str] = "Kirja"
 
     publisher: str = ""
 
@@ -44,7 +44,7 @@ class Book(Reference):
 class Conference(Reference):
     """A conference publication reference."""
 
-    reference_type: ClassVar[str] = "Konferenssijulkaisu"
+    ref_type_label: ClassVar[str] = "Konferenssijulkaisu"
 
     proceedings: str = ""
 
@@ -53,7 +53,7 @@ class Conference(Reference):
 class Thesis(Reference):
     """A thesis reference."""
 
-    reference_type: ClassVar[str] = "Opinnäytetyö tai väitöskirja"
+    ref_type_label: ClassVar[str] = "Opinnäytetyö tai väitöskirja"
 
     institution: str = ""
     thesis_type: str = ""
@@ -63,7 +63,7 @@ class Thesis(Reference):
 class Website(Reference):
     """A website reference."""
 
-    reference_type: ClassVar[str] = "Verkkosivu"
+    ref_type_label: ClassVar[str] = "Verkkosivu"
 
     url: str = ""
     accessed_on: str = ""

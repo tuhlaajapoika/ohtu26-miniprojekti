@@ -16,7 +16,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
     def test_serializes_library_as_valid_bibtex(self):
         reference = make_fake_ref(
             ref_id=uuid7,
-            ref_type=Article.reference_type,
+            ref_type=Article.ref_type_label,
             author="Matti Virtanen",
             title="A Magnificent Title",
             year=2025,
@@ -44,7 +44,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
     def test_maps_article_fields_to_bibtex_fields(self):
         reference = make_fake_ref(
             ref_id=uuid7,
-            ref_type=Article.reference_type,
+            ref_type=Article.ref_type_label,
             title="A Study of The References",
             author="Matti Virtanen",
             year=2025,
@@ -74,7 +74,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
     def test_formats_each_author_surname_first_for_bibtex(self):
         reference = make_fake_ref(
             ref_id=uuid7,
-            ref_type=Article.reference_type,
+            ref_type=Article.ref_type_label,
             author="Arto Vihavainen and Matti Paksula",
             year=2025,
         )
@@ -89,7 +89,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
     def test_omits_empty_optional_fields(self):
         reference = make_fake_ref(
             ref_id=uuid7,
-            ref_type=Article.reference_type,
+            ref_type=Article.ref_type_label,
             title="A Study of The References",
             author="Matti Virtanen",
             year=2025,

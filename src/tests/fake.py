@@ -16,7 +16,7 @@ def make_fake_ref(ref_id, **fields) -> ReferenceDTO:
     """
     values = {
         "ref_id": ref_id,
-        "ref_type": Book.reference_type,
+        "ref_type": Book.ref_type_label,
         "title": "Test reference",
         "author": "Test author",
         "year": 2026,
