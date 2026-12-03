@@ -27,7 +27,13 @@ def format_reference_dto(
     )
     if reference_class is None:
         # Default to the base type.
-        reference = Reference(ref.title, ref.author, ref.year, doi=ref.doi)
+        reference = Reference(
+            ref.title,
+            ref.author,
+            ref.year,
+            tags=ref.tags,
+            doi=ref.doi,
+        )
     else:
         details = {
             field.name: getattr(ref, field.name)
