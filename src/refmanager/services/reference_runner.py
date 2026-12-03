@@ -150,13 +150,14 @@ class ReferenceRunner:
 
         choice = self._ask("Poistetaanko viite [k/e]: ")
 
-        if choice.lower() == "k":
-            self.repository.delete(reference.ref_id)
-            self.io.write("Viite poistettu.")
-        elif choice.lower() == "e":
-            self.io.write("Poistaminen peruutettu.")
-        else:
-            self.io.write("Virheellinen valinta.")
+        match choice.lower():
+            case "k" | "y":
+                self.repository.delete(reference.ref_id)
+                self.io.write("Viite poistettu.")
+            case "e" | "n":
+                self.io.write("Poistaminen peruutettu.")
+            case _:
+                self.io.write("Virheellinen valinta.")
 
     def _select_reference_type(self):
         # Iterate REFERENCE_TYPES
