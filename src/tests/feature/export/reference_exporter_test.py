@@ -1,6 +1,6 @@
 import unittest
 from io import StringIO
-from uuid import uuid7
+from uuid import UUID, uuid7
 
 from bibtexparser import entrypoint
 
@@ -15,7 +15,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
 
     def test_serializes_library_as_valid_bibtex(self):
         reference = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             author="Matti Virtanen",
             title="A Magnificent Title",
@@ -35,7 +35,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         )
 
     def test_rejects_unimplemented_reference_types(self):
-        unknown_ref = make_fake_ref(ref_id=uuid7, ref_type="N/A")
+        unknown_ref = make_fake_ref(ref_id=uuid7(), ref_type="N/A")
         with self.assertRaisesRegex(ValueError, "Unsupported reference type: N/A"):
             self.exporter.to_entry(unknown_ref)
 
@@ -43,7 +43,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
 
     def test_maps_article_fields_to_bibtex_fields(self):
         reference = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             title="A Study of The References",
             author="Matti Virtanen",
@@ -73,7 +73,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
 
     def test_formats_each_author_surname_first_for_bibtex(self):
         reference = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             author="Arto Vihavainen and Matti Paksula",
             year=2025,
@@ -88,7 +88,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
 
     def test_omits_empty_optional_fields(self):
         reference = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             title="A Study of The References",
             author="Matti Virtanen",
@@ -126,7 +126,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
 
         for author, year, expected_name in cases:
             with self.subTest(author=author):
-                reference = make_fake_ref(ref_id=uuid7, author=author, year=year)
+                reference = make_fake_ref(ref_id=uuid7(), author=author, year=year)
 
                 entry = self.exporter.to_entry(reference)
 
@@ -135,5 +135,55 @@ class TestBibtexReferenceExporter(unittest.TestCase):
                     f"{expected_name}{year}",
                 )
 
-    def test_handles_entry_key_collision(self):
-        """Test BibTex entry key collision when refs' author and year create the same keys"""
+    def test_handles_citation_key_collision(self):
+        """Test BibTex citation key collision when refs' author and year create the same keys"""
+        first_id = UUID("11110000-0000-0000-0000-000000000000")
+        second_id = UUID("22220000-0000-0000-0000-000000000000")
+        references = [
+            make_fake_ref(
+                ref_id=first_id,
+                ref_type=Article.ref_type_label,
+                author="Alpha Example",
+                year=2025,
+            ),
+            make_fake_ref(
+                ref_id=second_id,
+                ref_type=Article.ref_type_label,
+                author="Bravo Example",
+                year=2025,
+            ),
+        ]
+        destination = StringIO()
+
+        self.exporter.export(references, destination)
+
+        library = entrypoint.parse_string(destination.getvalue())
+        self.assertEqual(
+            [entry.key for entry in library.entries],
+            ["Example2025-1111", "Example2025-2222"],
+        )
+
+    def test_reports_citation_key_collision(self):
+        """Test BibTex citation key collision reporting when ID suffixes match"""
+        first_id = UUID("11110000-0000-0000-0000-000000000000")
+        second_id = UUID("11112222-0000-0000-0000-000000000000")
+        references = [
+            make_fake_ref(
+                ref_id=first_id,
+                ref_type=Article.ref_type_label,
+                author="Alpha Example",
+                year=2025,
+            ),
+            make_fake_ref(
+                ref_id=second_id,
+                ref_type=Article.ref_type_label,
+                author="Bravo Example",
+                year=2025,
+            ),
+        ]
+        destination = StringIO()
+        with self.assertRaisesRegex(
+            ValueError,
+            "BibTeX citation keys collision happened with reference ID suffixes",
+        ):
+            self.exporter.export(references, destination)

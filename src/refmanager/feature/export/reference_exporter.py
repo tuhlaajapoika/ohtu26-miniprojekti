@@ -1,3 +1,4 @@
+import uuid
 from collections.abc import Iterable
 from typing import Protocol, TextIO
 
@@ -15,6 +16,7 @@ from refmanager.models.reference import (
     Website,
 )
 from refmanager.models.reference_dto import ReferenceDTO
+from refmanager.services.author_names import split_authors, surname
 
 
 class ReferenceExporter(Protocol):  # pylint: disable=too-few-public-methods
@@ -38,10 +40,41 @@ class BibtexReferenceExporter(ReferenceExporter):
         }
 
     def export(self, references: Iterable[ReferenceDTO], destination: TextIO) -> None:
-        blocks: list[Block] = [self.to_entry(reference) for reference in references]
+        _references = list(references)
+
+        ref_id_to_key: dict[uuid.UUID, str] = {
+            reference.ref_id: self.generate_citation_key(reference)
+            for reference in _references
+        }
+
+        seen_keys: set[str] = set()
+        duplicate_keys: set[str] = set()
+
+        # Grab duplicates
+        for citation_key in ref_id_to_key.values():
+            if citation_key in seen_keys:
+                duplicate_keys.add(citation_key)
+            seen_keys.add(citation_key)
+
+        # Append ID suffix to the duplicates
+        for ref_id, citation_key in ref_id_to_key.items():
+            if citation_key in duplicate_keys:
+                ref_id_to_key[ref_id] = f"{citation_key}-{ref_id.hex[:4]}"
+
+        if len(set(ref_id_to_key.values())) != len(ref_id_to_key):
+            raise ValueError(
+                "BibTeX citation keys collision happened with reference ID suffixes"
+            )
+
+        # Create Blocks and export
+        blocks: list[Block] = [
+            self.to_entry(ref, ref_id_to_key[ref.ref_id]) for ref in _references
+        ]
         entrypoint.write_file(destination, Library(blocks=blocks))
 
-    def to_entry(self, reference: ReferenceDTO) -> Entry:
+    def to_entry(
+        self, reference: ReferenceDTO, citation_key: str | None = None
+    ) -> Entry:
         """Convert one article DTO into a BibTeX entry."""
         try:
             builder = self._builders[reference.ref_type]
@@ -49,4 +82,26 @@ class BibtexReferenceExporter(ReferenceExporter):
             raise ValueError(
                 f"Unsupported reference type: {reference.ref_type}"
             ) from None
-        return builder(reference)
+        if citation_key is None:
+            citation_key = self.generate_citation_key(reference)
+        return builder(reference, citation_key)
+
+    @staticmethod
+    def generate_citation_key(reference: ReferenceDTO | None) -> str:
+        """Create a unique citation key from the reference's data.
+
+        Matches the author's whole surname following with year.
+        With multiple authors the first letter of surnames are selected.
+        """
+        if reference is None or reference.ref_id is None:
+            raise ValueError("Cannot export a reference without a saved reference id")
+
+        surnames = [surname(author) for author in split_authors(reference.author)]
+
+        key_name = (
+            surnames[0]
+            if len(surnames) == 1
+            else "".join(surname[0].upper() for surname in surnames)
+        )
+
+        return f"{key_name}{reference.year}"

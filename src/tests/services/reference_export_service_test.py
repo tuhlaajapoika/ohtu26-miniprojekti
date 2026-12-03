@@ -14,7 +14,7 @@ from tests.fake import FakeIO, FakeRepository, make_fake_ref
 class TestReferenceExportService(unittest.TestCase):
     def test_exports_all_references_when_no_tags_are_specified(self):
         article_java = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             author="Matti Virtanen",
             title="A Study of The References",
@@ -22,7 +22,7 @@ class TestReferenceExportService(unittest.TestCase):
             tags="code, java",
         )
         article_python = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             author="Matti Virtanen and Mikko Partanen",
             title="The Last Study of The References",
@@ -30,7 +30,7 @@ class TestReferenceExportService(unittest.TestCase):
             tags="code, python",
         )
         book = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Book.ref_type_label,
             author="Mikko Partanen",
             year=2025,
@@ -55,7 +55,7 @@ class TestReferenceExportService(unittest.TestCase):
 
     def test_selects_many_references_with_one_tag(self):
         article_java = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             author="Matti Virtanen",
             title="A Study of The References",
@@ -63,7 +63,7 @@ class TestReferenceExportService(unittest.TestCase):
             tags="code, java",
         )
         article_python = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             author="Matti Virtanen and Mikko Partanen",
             title="The Last Study of The References",
@@ -71,7 +71,7 @@ class TestReferenceExportService(unittest.TestCase):
             tags="code, python",
         )
         book = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Book.ref_type_label,
             author="Mikko Partanen",
             year=2025,
@@ -99,7 +99,7 @@ class TestReferenceExportService(unittest.TestCase):
 
     def test_selects_many_references_with_multiple_tags(self):
         article_java = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             author="Matti Virtanen",
             title="A Study of The References",
@@ -107,7 +107,7 @@ class TestReferenceExportService(unittest.TestCase):
             tags="code, java",
         )
         article_python = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             author="Matti Virtanen and Mikko Partanen",
             title="The Last Study of The References",
@@ -115,7 +115,7 @@ class TestReferenceExportService(unittest.TestCase):
             tags="code, python",
         )
         book = make_fake_ref(
-            ref_id=uuid7,
+            ref_id=uuid7(),
             author="Mikko Partanen",
             year=2025,
             tags="linux",

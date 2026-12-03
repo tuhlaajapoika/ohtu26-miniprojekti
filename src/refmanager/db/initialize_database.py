@@ -1,6 +1,6 @@
-import uuid
 from dataclasses import asdict
 from sqlite3 import Connection
+from uuid import uuid7
 
 from refmanager.db.schema import CREATE_REFERENCES_TABLE_SQL
 from refmanager.models.reference import (
@@ -67,7 +67,7 @@ def warm_up_database(connection: Connection) -> int:
     """
     examples = (
         ReferenceDTO(
-            ref_id=uuid.uuid7(),
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             title="Cognitive apprenticeship: making thinking visible",
             author="Allan Collins and John Seely Brown and Ann Holum",
@@ -79,7 +79,7 @@ def warm_up_database(connection: Connection) -> int:
             tags="example,sample",
         ),
         ReferenceDTO(
-            ref_id=uuid.uuid7(),
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             title="Computing Machinery and Intelligence",
             author="Alan M. Turing",
@@ -89,7 +89,7 @@ def warm_up_database(connection: Connection) -> int:
         ),
         # From the BibTex docs, sample includes month and doi.
         ReferenceDTO(
-            ref_id=uuid.uuid7(),
+            ref_id=uuid7(),
             ref_type=Article.ref_type_label,
             title="The UNIX Time-Sharing System",
             author="Dennis M. Ritchie and Ken Thompson",
@@ -103,7 +103,7 @@ def warm_up_database(connection: Connection) -> int:
             tags="example,sample",
         ),
         ReferenceDTO(
-            ref_id=uuid.uuid7(),
+            ref_id=uuid7(),
             ref_type=Book.ref_type_label,
             title="An Introduction to Reference Management",
             author="Josh Brookes",
@@ -112,7 +112,7 @@ def warm_up_database(connection: Connection) -> int:
             tags="example,introduction",
         ),
         ReferenceDTO(
-            ref_id=uuid.uuid7(),
+            ref_id=uuid7(),
             ref_type=Website.ref_type_label,
             title="Reference Manager Project",
             author="Projects Development Ltd",
@@ -122,7 +122,7 @@ def warm_up_database(connection: Connection) -> int:
             tags="example,online",
         ),
         ReferenceDTO(
-            ref_id=uuid.uuid7(),
+            ref_id=uuid7(),
             ref_type=Conference.ref_type_label,
             title="Extreme Apprenticeship Method in Teaching Programming for Beginners",
             author="Arto Vihavainen and Matti Paksula and Matti Luukkainen",
@@ -132,7 +132,7 @@ def warm_up_database(connection: Connection) -> int:
             tags="example,sample",
         ),
         ReferenceDTO(
-            ref_id=uuid.uuid7(),
+            ref_id=uuid7(),
             ref_type=Website.ref_type_label,
             title="OCI Image Format Specification",
             author="Open Container Initiative",
@@ -142,7 +142,7 @@ def warm_up_database(connection: Connection) -> int:
             tags="example,sample,container",
         ),
         ReferenceDTO(
-            ref_id=uuid.uuid7(),
+            ref_id=uuid7(),
             ref_type=Book.ref_type_label,
             title="Clean Code: A Handbook of Agile Software Craftsmanship",
             author="Robert Martin",
@@ -151,7 +151,7 @@ def warm_up_database(connection: Connection) -> int:
             tags="example,sample",
         ),
         ReferenceDTO(
-            ref_id=uuid.uuid7(),
+            ref_id=uuid7(),
             ref_type=Thesis.ref_type_label,
             title="My Example Thesis",
             author="Maija Meikäläinen",
@@ -160,7 +160,7 @@ def warm_up_database(connection: Connection) -> int:
             tags="example,sample",
         ),
         ReferenceDTO(
-            ref_id=uuid.uuid7(),
+            ref_id=uuid7(),
             ref_type=Reference.ref_type_label,
             title="Mastering General References",
             author="Matti Meikäläinen",

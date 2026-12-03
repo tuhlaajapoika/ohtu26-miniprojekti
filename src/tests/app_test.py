@@ -2,8 +2,8 @@ import os
 import shutil
 import tempfile
 import unittest
-import uuid
 from types import SimpleNamespace
+from uuid import uuid7
 
 from app_library import AppLibrary
 from refmanager.app import App
@@ -172,30 +172,30 @@ class TestApp(unittest.TestCase):
             self._io.outputs, ["Hakuehtoja vastaavia viitteitä ei löytynyt."]
         )
 
-    def test_export_command_writes_only_matching_articles_to_a_bib_file(self):
+    def test_export_command_exports_references_matching_to_tags(self):
         repository = SqliteReferenceRepository(self._db_file, warm_up=False)
         self.addCleanup(repository.close)
         repository.save(
             ReferenceDTO(
-                ref_id=uuid.uuid7(),
+                ref_id=uuid7(),
                 ref_type=Article.ref_type_label,
                 title="A matching article",
-                author="A. Author",
+                author="Alpha Example",
                 year=2025,
                 tags="export",
             )
         )
         repository.save(
             ReferenceDTO(
-                ref_id=uuid.uuid7(),
+                ref_id=uuid7(),
                 ref_type=Article.ref_type_label,
-                title="An untagged article",
-                author="B. Author",
+                title="An other article",
+                author="Bravo Example",
                 year=2024,
                 tags="other",
             )
         )
-        output_path = os.path.join(self._temp_dir, "articles.bib")
+        output_path = os.path.join(self._temp_dir, "refences_tag_test.bib")
         app = App(ref_repository=repository, io=self._io)
 
         app.run(command="export", export_path=output_path, tags=["export"])
@@ -204,7 +204,7 @@ class TestApp(unittest.TestCase):
             bibtex = exported_file.read()
         self.assertIn("@article", bibtex)
         self.assertIn("A matching article", bibtex)
-        self.assertNotIn("An untagged article", bibtex)
+        self.assertNotIn("An other article", bibtex)
         self.assertIn(
             f"Viitteet viety tiedostoon {output_path} (1 kpl).",
             self._io.outputs[-1],
@@ -245,31 +245,3 @@ class TestApp(unittest.TestCase):
         )
         self.assertEqual(_row["title"], "Testikirja")
         self.assertEqual(_row["type"], "Kirja")
-
-    # def test_export_command_writes_only_articles_to_a_bib_file(self):
-    #    self._repository.save(
-    #        ReferenceDTO(
-    #            ref_id=uuid.uuid7(),
-    #            ref_type="article",
-    #            title="An article",
-    #            author="A. Author",
-    #            year=2025,
-    #        )
-    #    )
-    #    self._repository.save(
-    #        ReferenceDTO(
-    #            ref_id=uuid.uuid7(),
-    #            ref_type="book",
-    #            title="A book",
-    #            author="B. Author",
-    #            year=2024,
-    #        )
-    #    )
-    #    output_path = os.path.join(self._temp_dir, "articles.bib")
-    #    self._app.run(command="export", export_path=output_path)
-    #    with open(output_path, encoding="utf-8") as exported_file:
-    #        bibtex = exported_file.read()
-    #    self.assertIn("@article", bibtex)
-    #    self.assertIn("An article", bibtex)
-    #    self.assertNotIn("A book", bibtex)
-    #    self.assertIn("Artikkeliviitteet viety tiedostoon", self._io.outputs[-1])

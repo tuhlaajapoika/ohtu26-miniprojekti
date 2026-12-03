@@ -9,7 +9,7 @@ from refmanager.models.reference import (
     Website,
 )
 from refmanager.models.reference_dto import ReferenceDTO
-from refmanager.services.author_names import format_author_list, split_authors, surname
+from refmanager.services.author_names import format_author_list
 
 
 class EntryTypeValueError(ValueError):
@@ -24,7 +24,7 @@ class EntryTypeValueError(ValueError):
 
 
 @staticmethod
-def build_article_entry(reference: ReferenceDTO) -> Entry:
+def build_article_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     """Convert one article DTO into a BibTeX entry."""
     if reference.ref_type != Article.ref_type_label:
         raise EntryTypeValueError("@article", reference.ref_type)
@@ -47,13 +47,13 @@ def build_article_entry(reference: ReferenceDTO) -> Entry:
     )
     return Entry(
         entry_type="article",
-        key=entry_key(reference),
+        key=citation_key,
         fields=fields,
     )
 
 
 @staticmethod
-def build_book_entry(reference: ReferenceDTO) -> Entry:
+def build_book_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     """Convert one book DTO into a BibTeX entry."""
     if reference.ref_type != Book.ref_type_label:
         raise EntryTypeValueError("@book", reference.ref_type)
@@ -73,13 +73,13 @@ def build_book_entry(reference: ReferenceDTO) -> Entry:
     #    isbn
     return Entry(
         entry_type="book",
-        key=entry_key(reference),
+        key=citation_key,
         fields=fields,
     )
 
 
 @staticmethod
-def build_conference_entry(reference: ReferenceDTO) -> Entry:
+def build_conference_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     """Convert one conference DTO into a BibTeX entry."""
     if reference.ref_type != Conference.ref_type_label:
         raise EntryTypeValueError("@inproceedings", reference.ref_type)
@@ -104,13 +104,13 @@ def build_conference_entry(reference: ReferenceDTO) -> Entry:
     #   note
     return Entry(
         entry_type="inproceedings",
-        key=entry_key(reference),
+        key=citation_key,
         fields=fields,
     )
 
 
 @staticmethod
-def build_thesis_entry(reference: ReferenceDTO) -> Entry:
+def build_thesis_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     """Convert one thesis DTO into a BibTeX entry."""
     if reference.ref_type != Thesis.ref_type_label:
         raise EntryTypeValueError("@phdthesis OR @mastersthesis", reference.ref_type)
@@ -155,13 +155,13 @@ def build_thesis_entry(reference: ReferenceDTO) -> Entry:
     #   note
     return Entry(
         entry_type=_entry_type,
-        key=entry_key(reference),
+        key=citation_key,
         fields=fields,
     )
 
 
 @staticmethod
-def build_website_entry(reference: ReferenceDTO) -> Entry:
+def build_website_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     """Convert one website DTO into a BibTeX entry."""
     if reference.ref_type != Website.ref_type_label:
         raise EntryTypeValueError("@misc", reference.ref_type)
@@ -179,13 +179,13 @@ def build_website_entry(reference: ReferenceDTO) -> Entry:
         fields.append(Field("note", f"Accessed: {reference.accessed_on}"))
     return Entry(
         entry_type="misc",
-        key=entry_key(reference),
+        key=citation_key,
         fields=fields,
     )
 
 
 @staticmethod
-def build_misc_entry(reference: ReferenceDTO) -> Entry:
+def build_misc_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     """Convert one generic reference DTO into a BibTeX entry."""
     if reference.ref_type != Reference.ref_type_label:
         raise EntryTypeValueError("@misc", reference.ref_type)
@@ -200,7 +200,7 @@ def build_misc_entry(reference: ReferenceDTO) -> Entry:
     ]
     return Entry(
         entry_type="misc",
-        key=entry_key(reference),
+        key=citation_key,
         fields=fields,
     )
 
@@ -221,27 +221,3 @@ def format_title_field(title: str) -> str:
 def format_year_field(year: str) -> str:
     """Format year field as required by BibTex"""
     return year
-
-
-@staticmethod
-def entry_key(reference: ReferenceDTO | None) -> str:
-    """Create a unique provisional key from the reference's data.
-
-    Matches the author's whole surname following with year.
-    With multiple authors the first letter of surnames are selected.
-    """
-    if reference is None or reference.ref_id is None:
-        raise ValueError("Cannot export a reference without a saved reference id")
-    # Use ID when a key collision happens?
-    # Select the first four characters of the id.
-    # id_snip = reference.ref_id.hex[:4] # -{id_snip}
-
-    surnames = [surname(author) for author in split_authors(reference.author)]
-
-    key_name = (
-        surnames[0]
-        if len(surnames) == 1
-        else "".join(surname[0].upper() for surname in surnames)
-    )
-
-    return f"{key_name}{reference.year}"
