@@ -1,6 +1,10 @@
 import os
 
 from refmanager.exceptions import UserQuitException
+from refmanager.models.reference import (
+    AUTHOR_TYPE_ORGANIZATION,
+    AUTHOR_TYPE_PERSON,
+)
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.services.reference_dto_formatter import format_reference_dto
 
@@ -49,10 +53,13 @@ def _when_editing_reference(repository, io, extra_fields, reference: ReferenceDT
     author_query = _check_cancel(_ask(io, f"Tekijä(t) [{reference.author}]: ")).strip()
     author = author_query if author_query else reference.author
 
+    author_type = _prompt_author_type(io, reference.author_type)
     year = _prompt_year(io, reference.year)
     extra = _prompt_extra_fields(io, extra_fields, reference)
 
-    updated = _build_updated_reference(reference, title, author, year, extra)
+    updated = _build_updated_reference(
+        reference, title, author, author_type, year, extra
+    )
     repository.save(updated)
     io.write("Viite päivitetty.")
 
@@ -69,6 +76,26 @@ def _prompt_year(io, current_year):
             continue
 
         return int(year_query)
+
+
+def _prompt_author_type(io, current_author_type):
+    labels = {
+        AUTHOR_TYPE_PERSON: "henkilö",
+        AUTHOR_TYPE_ORGANIZATION: "organisaatio",
+    }
+    while True:
+        prompt = (
+            f"Tekijän tyyppi [1 henkilö / 2 organisaatio, nykyinen: "
+            f"{labels[current_author_type]}]: "
+        )
+        choice = _check_cancel(_ask(io, prompt)).strip()
+        if not choice:
+            return current_author_type
+        if choice == "1":
+            return AUTHOR_TYPE_PERSON
+        if choice == "2":
+            return AUTHOR_TYPE_ORGANIZATION
+        io.write("Virheellinen valinta.")
 
 
 def _prompt_extra_fields(io, extra_fields, reference: ReferenceDTO):
@@ -94,6 +121,7 @@ def _build_updated_reference(
     reference: ReferenceDTO,
     title: str,
     author: str,
+    author_type: str,
     year: int,
     extra: dict,
 ) -> ReferenceDTO:
@@ -102,6 +130,7 @@ def _build_updated_reference(
         ref_type=reference.ref_type,
         title=title,
         author=author,
+        author_type=author_type,
         year=year,
         publisher=extra.get("publisher", reference.publisher),
         journal=extra.get("journal", reference.journal),

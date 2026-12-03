@@ -5,7 +5,7 @@ from uuid import UUID, uuid7
 from bibtexparser import entrypoint
 
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
-from refmanager.models.reference import Article
+from refmanager.models.reference import AUTHOR_TYPE_ORGANIZATION, Article
 from tests.fake import make_fake_ref
 
 
@@ -84,6 +84,24 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         self.assertEqual(
             entry.fields_dict["author"].value,
             "Vihavainen Arto and Paksula Matti",
+        )
+
+    def test_preserves_organization_author_as_bibtex_literal(self):
+        reference = make_fake_ref(
+            ref_id=uuid7(),
+            ref_type=Article.ref_type_label,
+            author="Open Container Initiative",
+            author_type=AUTHOR_TYPE_ORGANIZATION,
+            year=2025,
+        )
+        destination = StringIO()
+
+        self.exporter.export([reference], destination)
+
+        library = entrypoint.parse_string(destination.getvalue())
+        self.assertEqual(
+            library.entries[0].fields_dict["author"].value,
+            "{Open Container Initiative}",
         )
 
     def test_omits_empty_optional_fields(self):

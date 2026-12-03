@@ -4,6 +4,7 @@ from uuid import uuid7
 
 from refmanager.db.schema import CREATE_REFERENCES_TABLE_SQL
 from refmanager.models.reference import (
+    AUTHOR_TYPE_ORGANIZATION,
     Article,
     Book,
     Conference,
@@ -116,6 +117,7 @@ def warm_up_database(connection: Connection) -> int:
             ref_type=Website.ref_type_label,
             title="Reference Manager Project",
             author="Projects Development Ltd",
+            author_type=AUTHOR_TYPE_ORGANIZATION,
             year=2025,
             url="https://example.com/",
             accessed_on="2026-12-01",
@@ -136,6 +138,7 @@ def warm_up_database(connection: Connection) -> int:
             ref_type=Website.ref_type_label,
             title="OCI Image Format Specification",
             author="Open Container Initiative",
+            author_type=AUTHOR_TYPE_ORGANIZATION,
             year=2025,
             url="https://specs.opencontainers.org/image-spec/?v=v1.1.1",
             accessed_on="2026-05-31",
@@ -187,11 +190,12 @@ def warm_up_database(connection: Connection) -> int:
             INSERT INTO "references" (
                 reference_id, type, title, author, year, publisher, journal,
                 volume, issue, pages, url, accessed_on, proceedings,
-                institution, thesis_type, tags
+                institution, thesis_type, tags, doi, author_type
             ) VALUES (
                 :reference_id, :type, :title, :author, :year, :publisher,
                 :journal, :volume, :issue, :pages, :url, :accessed_on,
-                :proceedings, :institution, :thesis_type, :tags
+                :proceedings, :institution, :thesis_type, :tags, :doi,
+                :author_type
             );
             """,
             records,

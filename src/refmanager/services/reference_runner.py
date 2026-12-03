@@ -5,7 +5,15 @@ from pathlib import Path
 from refmanager.config import DEFAULT_EXPORT_FILE
 from refmanager.exceptions import UserQuitException
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
-from refmanager.models.reference import Article, Book, Conference, Thesis, Website
+from refmanager.models.reference import (
+    AUTHOR_TYPE_ORGANIZATION,
+    AUTHOR_TYPE_PERSON,
+    Article,
+    Book,
+    Conference,
+    Thesis,
+    Website,
+)
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
 from refmanager.services.reference_dto_formatter import format_reference_dto
@@ -183,11 +191,13 @@ class ReferenceRunner:
     def _collect_reference_details(self, ref_type, tags=None):
         title = self._ask("Nimi: ")
         author = self._ask("Tekijä(t): ")
+        author_type = self._select_author_type()
         year_input = self._ask("Vuosi: ")
 
         details = {
             "title": title,
             "author": author,
+            "author_type": author_type,
             "year": int(year_input),
             "publisher": "",
             "journal": "",
@@ -212,3 +222,14 @@ class ReferenceRunner:
         details["tags"] = normalize_tags(tags)
 
         return details
+
+    def _select_author_type(self):
+        while True:
+            choice = self._ask(
+                "Tekijän tyyppi [1 = henkilö, 2 = organisaatio] (oletus: henkilö): "
+            ).strip()
+            if choice in {"", "1"}:
+                return AUTHOR_TYPE_PERSON
+            if choice == "2":
+                return AUTHOR_TYPE_ORGANIZATION
+            self.io.write("Virheellinen valinta.")

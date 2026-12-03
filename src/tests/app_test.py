@@ -10,7 +10,7 @@ from refmanager.app import App
 from refmanager.config import DATABASE_FILE_TESTS
 from refmanager.db.sqlite_reference_repository import SqliteReferenceRepository
 from refmanager.exceptions import UserQuitException
-from refmanager.models.reference import Article
+from refmanager.models.reference import AUTHOR_TYPE_PERSON, Article
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
 from stub_db import StubReferenceDatabase
@@ -60,6 +60,7 @@ class TestApp(unittest.TestCase):
         app.input(self._ref_option_for("Kirja"))
         app.input("Clean Code")
         app.input("Robert C. Martin")
+        app.input("")  # author_type person
         app.input("2008")
         app.input("Prentice hall")
         app.run_application("new")
@@ -71,6 +72,7 @@ class TestApp(unittest.TestCase):
             self._ref_option_for("Kirja"),
             "Testikirja",
             "Testitekijä",
+            "",  # author_type person
             "2024",
             "Testikustantaja",
         ]
@@ -88,6 +90,7 @@ class TestApp(unittest.TestCase):
             self._ref_option_for("Artikkeli"),
             "testiartikkeli",
             "Testitekijä",
+            "",  # author_type person
             "2024",
             "Testilehti",
             "12",
@@ -103,6 +106,7 @@ class TestApp(unittest.TestCase):
             self._ref_option_for("Verkkosivu"),
             "testisivu",
             "Testitekijä",
+            "2",  # author_type organization
             "2024",
             "https://example.com",
             "21.20.2021",
@@ -116,6 +120,7 @@ class TestApp(unittest.TestCase):
             self._ref_option_for("Konferenssijulkaisu"),
             "testijulkaisu",
             "Testitekijä",
+            "",  # author_type person
             "2024",
             "testikonferenssi",
         ]
@@ -128,6 +133,7 @@ class TestApp(unittest.TestCase):
             self._ref_option_for("Opinnäytetyö tai väitöskirja"),
             "testityö",
             "Testitekijä",
+            "",  # author_type person
             "2024",
             "testiyliopisto",
             "pro gradu",
@@ -141,6 +147,7 @@ class TestApp(unittest.TestCase):
             ref_id=1,
             ref_type="Kirja",
             author="Martin",
+            author_type=AUTHOR_TYPE_PERSON,
             year=2008,
             title="Clean Code",
             publisher="Prentice Hall",
@@ -159,6 +166,7 @@ class TestApp(unittest.TestCase):
             ref_id=1,
             ref_type="Kirja",
             author="Martin",
+            author_type=AUTHOR_TYPE_PERSON,
             year=2008,
             title="Clean Code",
             publisher="Prentice Hall",
@@ -215,6 +223,8 @@ class TestApp(unittest.TestCase):
             str(len(self._ref_options) + 1),
             self._ref_option_for("Artikkeli"),
             "testiartikkeli",
+            "testitekijä",
+            "",  # author_type person
             "2024",
             "22",
             "3",
@@ -233,6 +243,7 @@ class TestApp(unittest.TestCase):
             self._ref_option_for("Kirja"),
             "Testikirja",
             "Testitekijä",
+            "",  # author_type person
             "2024",
             "Testikustantaja",
         ]

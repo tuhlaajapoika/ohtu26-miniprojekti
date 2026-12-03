@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
+AUTHOR_TYPE_PERSON = "person"
+AUTHOR_TYPE_ORGANIZATION = "organization"
+
 
 @dataclass
 class Reference:
@@ -15,6 +18,7 @@ class Reference:
     year: int
     tags: str = ""
     doi: str = ""
+    author_type: str = AUTHOR_TYPE_PERSON
 
     ref_type_label: ClassVar[str] = "Muu"
 

@@ -3,6 +3,7 @@ import uuid
 from dataclasses import replace
 
 from refmanager.exceptions import UserQuitException
+from refmanager.models.reference import AUTHOR_TYPE_ORGANIZATION, AUTHOR_TYPE_PERSON
 from refmanager.services.reference_runner import ReferenceRunner
 from tests.fake import FakeIO, FakeRepository, make_fake_ref
 
@@ -141,6 +142,7 @@ class TestCreateReferenceTags(unittest.TestCase):
                 "2",
                 "Clean Code",
                 "Robert C. Martin",
+                "",  # author_type person
                 "2008",
                 "Prentice Hall",
                 "",
@@ -151,9 +153,44 @@ class TestCreateReferenceTags(unittest.TestCase):
 
         self.assertEqual(runner.create_reference().tags, "koodi,ohjelmointi")
 
+    def test_author_type_defaults_to_person_when_left_empty(self):
+        io = FakeIO(["2", "Clean Code", "Robert C. Martin", "", "2008", "", ""])
+        runner = ReferenceRunner(FakeRepository([]), io)
+
+        reference = runner.create_reference(tags=[])
+
+        self.assertEqual(reference.author_type, AUTHOR_TYPE_PERSON)
+
+    def test_organization_author_type_can_be_selected(self):
+        io = FakeIO(
+            [
+                "2",
+                "Project",
+                "Open Container Initiative",
+                "2",  # author_type organization
+                "2025",
+                "",
+                "",
+            ]
+        )
+        runner = ReferenceRunner(FakeRepository([]), io)
+
+        reference = runner.create_reference(tags=[])
+
+        self.assertEqual(reference.author_type, AUTHOR_TYPE_ORGANIZATION)
+
     def test_tags_can_be_left_empty(self):
         io = FakeIO(
-            ["2", "Clean Code", "Robert C. Martin", "2008", "Prentice Hall", "", ""]
+            [
+                "2",
+                "Clean Code",
+                "Robert C. Martin",
+                "",  # author_type person
+                "2008",
+                "Prentice Hall",
+                "",
+                "",
+            ]
         )
         runner = ReferenceRunner(FakeRepository([]), io)
 
@@ -161,7 +198,15 @@ class TestCreateReferenceTags(unittest.TestCase):
 
     def test_tag_argument_skips_the_tag_question(self):
         io = FakeIO(
-            ["2", "Clean Code", "Robert C. Martin", "2008", "Prentice Hall", ""]
+            [
+                "2",
+                "Clean Code",
+                "Robert C. Martin",
+                "",  # author_type person
+                "2008",
+                "Prentice Hall",
+                "",
+            ]
         )
         runner = ReferenceRunner(FakeRepository([]), io)
 

@@ -1,6 +1,8 @@
 import uuid
 from dataclasses import dataclass
 
+from refmanager.models.reference import AUTHOR_TYPE_PERSON
+
 
 @dataclass
 class ReferenceDTO:  # pylint: disable=too-many-instance-attributes
@@ -23,3 +25,4 @@ class ReferenceDTO:  # pylint: disable=too-many-instance-attributes
     thesis_type: str = ""
     tags: str = ""
     doi: str = ""
+    author_type: str = AUTHOR_TYPE_PERSON

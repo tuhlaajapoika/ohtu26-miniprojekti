@@ -10,6 +10,7 @@ from unittest.mock import Mock, patch
 from refmanager.config import DATABASE_FILE_TESTS
 from refmanager.db.initialize_database import create_tables, warm_up_database
 from refmanager.db.sqlite_reference_repository import SqliteReferenceRepository
+from refmanager.models.reference import AUTHOR_TYPE_ORGANIZATION, AUTHOR_TYPE_PERSON
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
 
@@ -34,6 +35,7 @@ class TestSqliteReferenceRepository(unittest.TestCase):
             ref_type="article",
             title="Testing SQLite",
             author="Matti Meikäläinen",
+            author_type=AUTHOR_TYPE_ORGANIZATION,
             year=2026,
             publisher="",
         )
@@ -59,6 +61,15 @@ class TestSqliteReferenceRepository(unittest.TestCase):
 
         self.assertEqual(inserted_count, 10)
         self.assertEqual(len(_saved_references), 10)
+        corporate_authors = {
+            reference.author
+            for reference in _saved_references
+            if reference.author_type == AUTHOR_TYPE_ORGANIZATION
+        }
+        self.assertEqual(
+            corporate_authors,
+            {"Projects Development Ltd", "Open Container Initiative"},
+        )
 
         # Check that we have samples of all the types
         _saved_ref_types = {reference.ref_type for reference in _saved_references}
@@ -285,4 +296,5 @@ class TestSqliteReferenceRepository(unittest.TestCase):
         # tags column is found (but empty)
         self.assertEqual(found.tags, "")
         self.assertEqual(found.doi, "")
-        self.assertEqual(version, 3)
+        self.assertEqual(found.author_type, AUTHOR_TYPE_PERSON)
+        self.assertEqual(version, 4)

@@ -1,6 +1,8 @@
 from bibtexparser.model import Entry, Field
 
 from refmanager.models.reference import (
+    AUTHOR_TYPE_ORGANIZATION,
+    AUTHOR_TYPE_PERSON,
     Article,
     Book,
     Conference,
@@ -32,7 +34,7 @@ def build_article_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     _journal_bib_field = reference.journal
 
     fields = [
-        Field("author", format_author_field(reference.author)),
+        Field("author", format_author_field(reference.author, reference.author_type)),
         Field("title", format_title_field(reference.title)),
         Field("journal", _journal_bib_field),
         Field("year", format_year_field(str(reference.year))),
@@ -61,7 +63,7 @@ def build_book_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     _publisher_bib_field = reference.publisher
 
     fields = [
-        Field("author", format_author_field(reference.author)),
+        Field("author", format_author_field(reference.author, reference.author_type)),
         Field("title", format_title_field(reference.title)),
         Field("publisher", _publisher_bib_field),
         Field("year", format_year_field(str(reference.year))),
@@ -88,7 +90,7 @@ def build_conference_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     _booktitle_bib_field = reference.proceedings
 
     fields = [
-        Field("author", format_author_field(reference.author)),
+        Field("author", format_author_field(reference.author, reference.author_type)),
         Field("title", format_title_field(reference.title)),
         Field("booktitle", _booktitle_bib_field),
         Field("year", format_year_field(str(reference.year))),
@@ -142,7 +144,7 @@ def build_thesis_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     _school_bib_format = reference.institution
 
     fields = [
-        Field("author", format_author_field(reference.author)),
+        Field("author", format_author_field(reference.author, reference.author_type)),
         Field("title", format_title_field(reference.title)),
         Field("school", _school_bib_format),
         Field("year", format_year_field(str(reference.year))),
@@ -170,7 +172,7 @@ def build_website_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     _howpublished_bib_format = rf"\url{{{reference.url}}}"
 
     fields = [
-        Field("author", format_author_field(reference.author)),
+        Field("author", format_author_field(reference.author, reference.author_type)),
         Field("title", format_title_field(reference.title)),
         Field("howpublished", _howpublished_bib_format),
         Field("year", format_year_field(str(reference.year))),
@@ -194,7 +196,7 @@ def build_misc_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     _booktitle_in_bib_format = reference.proceedings
 
     fields = [
-        Field("author", format_author_field(reference.author)),
+        Field("author", format_author_field(reference.author, reference.author_type)),
         Field("title", format_title_field(reference.title)),
         Field("year", format_year_field(str(reference.year))),
     ]
@@ -206,9 +208,12 @@ def build_misc_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
 
 
 @staticmethod
-def format_author_field(author: str) -> str:
-    """Format author field as required by BibTex"""
-    # see: Protecting capital letters
+def format_author_field(author: str, author_type: str = AUTHOR_TYPE_PERSON) -> str:
+    """Format person or organization authors for BibTeX."""
+    if author_type == AUTHOR_TYPE_ORGANIZATION:
+        return f"{{{author}}}"
+    if author_type != AUTHOR_TYPE_PERSON:
+        raise ValueError(f"Unsupported author type: {author_type}")
     return format_author_list(author, surname_first=True)
 
 

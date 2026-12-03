@@ -8,6 +8,7 @@ from unittest.mock import patch
 from refmanager.db.sqlite_reference_repository import SqliteReferenceRepository
 from refmanager.exceptions import UserQuitException
 from refmanager.index import main
+from refmanager.models.reference import AUTHOR_TYPE_ORGANIZATION
 from refmanager.services.reference_editing import edit_reference
 from refmanager.services.reference_runner import EXTRA_FIELDS, ReferenceRunner
 from stub_io import StubIO
@@ -26,7 +27,7 @@ class TestEditReferenceRequirements(unittest.TestCase):
                 )
             ]
         )
-        io = StubIO(["1", "Uusi otsikko", "", "", ""])
+        io = StubIO(["1", "Uusi otsikko", "", "", "", ""])
         runner = ReferenceRunner(repo, io)
 
         runner.run("edit")
@@ -40,8 +41,8 @@ class TestEditReferenceRequirements(unittest.TestCase):
     def test_cli_edit_subcommand_parses_and_runs(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             db_path = str(Path(tmpdir) / "test.db")
-            new_io = StubIO(["1", "Alkuperäinen", "Tekijä", "2022", "Kustantaja"])
-            edit_io = StubIO(["1", "Muokattu", "", "", ""])
+            new_io = StubIO(["1", "Alkuperäinen", "Tekijä", "", "2022", "Kustantaja"])
+            edit_io = StubIO(["1", "Muokattu", "", "", "", ""])
 
             with (
                 patch("refmanager.index.DATABASE_FILE", db_path),
@@ -71,7 +72,7 @@ class TestEditReferenceRequirements(unittest.TestCase):
             publisher="Otava",
         )
         repo = FakeRepository([original])
-        io = StubIO(["1", "", "", "", ""])
+        io = StubIO(["1", "", "", "", "", ""])
 
         edit_reference(repo, io, EXTRA_FIELDS)
 
@@ -83,12 +84,23 @@ class TestEditReferenceRequirements(unittest.TestCase):
         self.assertEqual(saved.year, 2021)
         self.assertEqual(saved.publisher, "Otava")
 
+    def test_edit_can_mark_author_as_organization(self):
+        original = make_fake_ref(
+            ref_id="1", author="Open Container Initiative", year=2025, title="Spec"
+        )
+        repo = FakeRepository([original])
+        io = StubIO(["1", "", "", "2", "", "", ""])
+
+        edit_reference(repo, io, EXTRA_FIELDS)
+
+        self.assertEqual(repo.saved[0].author_type, AUTHOR_TYPE_ORGANIZATION)
+
     def test_edit_retries_invalid_year_and_shows_ei_asetettu(self):
         original = make_fake_ref(
             ref_id="1", author="Tekijä", year=2020, title="Otsikko"
         )
         repo = FakeRepository([original])
-        io = StubIO(["1", "", "", "abc", "2024", "WSOY"])
+        io = StubIO(["1", "", "", "", "abc", "2024", "WSOY"])
 
         edit_reference(repo, io, EXTRA_FIELDS)
         print(io.outputs)
@@ -110,7 +122,7 @@ class TestEditReferenceRequirements(unittest.TestCase):
         repo = FakeRepository(
             [make_fake_ref(ref_id="1", author="Tekijä", year=2020, title="Otsikko")]
         )
-        io = StubIO(["99", "1", "Päivitetty", "", "", ""])
+        io = StubIO(["99", "1", "Päivitetty", "", "", "", ""])
 
         edit_reference(repo, io, EXTRA_FIELDS)
 
@@ -148,7 +160,7 @@ class TestEditReferenceRequirements(unittest.TestCase):
             repo.save(original)
             edit_reference(
                 repo,
-                StubIO(["1", "Päivitetty nimi", "", "2025", "Tammi"]),
+                StubIO(["1", "Päivitetty nimi", "", "", "2025", "Tammi"]),
                 EXTRA_FIELDS,
             )
 
@@ -169,7 +181,7 @@ class TestEditReferenceRequirements(unittest.TestCase):
                 )
             ]
         )
-        io = StubIO(["1", "Uusi", "", "", ""])
+        io = StubIO(["1", "Uusi", "", "", "", ""])
         runner = ReferenceRunner(repo, io)
 
         runner.run("edit")
@@ -190,7 +202,7 @@ class TestEditReferenceRequirements(unittest.TestCase):
             with SqliteReferenceRepository(db_file=db_path, warm_up=False) as repo:
                 repo.save(original)
 
-            edit_io = StubIO(["1", "Jälkeen CLI:n", "", "2024", "Tammi"])
+            edit_io = StubIO(["1", "Jälkeen CLI:n", "", "", "2024", "Tammi"])
             with (
                 patch("refmanager.index.DATABASE_FILE", db_path),
                 patch("refmanager.index.ConsoleIO", return_value=edit_io),
@@ -210,7 +222,7 @@ class TestEditReferenceRequirements(unittest.TestCase):
         repo = FakeRepository(
             [make_fake_ref(ref_id="1", author="Tekijä", year=2020, title="Otsikko")]
         )
-        io = StubIO(["1", "Uusi otsikko", "", "", ""])
+        io = StubIO(["1", "Uusi otsikko", "", "", "", ""])
 
         edit_reference(repo, io, EXTRA_FIELDS)
 
@@ -241,7 +253,7 @@ class TestEditReferenceRequirements(unittest.TestCase):
                 repo.save(second_ref)
                 edit_reference(
                     repo,
-                    StubIO(["2", "Muokattu toka kirja", "", "2024", ""]),
+                    StubIO(["2", "Muokattu toka kirja", "", "", "2024", ""]),
                     EXTRA_FIELDS,
                 )
 
