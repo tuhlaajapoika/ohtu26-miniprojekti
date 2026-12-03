@@ -25,7 +25,7 @@ class EntryTypeValueError(ValueError):
 
 @staticmethod
 def build_article_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
-    """Convert one article DTO into a BibTeX entry."""
+    """Convert an article reference into a BibTeX entry."""
     if reference.ref_type != Article.ref_type_label:
         raise EntryTypeValueError("@article", reference.ref_type)
 
@@ -54,7 +54,7 @@ def build_article_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
 
 @staticmethod
 def build_book_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
-    """Convert one book DTO into a BibTeX entry."""
+    """Convert a book reference into a BibTeX entry."""
     if reference.ref_type != Book.ref_type_label:
         raise EntryTypeValueError("@book", reference.ref_type)
 
@@ -80,7 +80,7 @@ def build_book_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
 
 @staticmethod
 def build_conference_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
-    """Convert one conference DTO into a BibTeX entry."""
+    """Convert a conference reference into a BibTeX entry."""
     if reference.ref_type != Conference.ref_type_label:
         raise EntryTypeValueError("@inproceedings", reference.ref_type)
 
@@ -111,7 +111,7 @@ def build_conference_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
 
 @staticmethod
 def build_thesis_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
-    """Convert one thesis DTO into a BibTeX entry."""
+    """Convert a thesis reference into a BibTeX entry."""
     if reference.ref_type != Thesis.ref_type_label:
         raise EntryTypeValueError("@phdthesis OR @mastersthesis", reference.ref_type)
 
@@ -162,7 +162,7 @@ def build_thesis_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
 
 @staticmethod
 def build_website_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
-    """Convert one website DTO into a BibTeX entry."""
+    """Convert a website reference into a BibTeX entry."""
     if reference.ref_type != Website.ref_type_label:
         raise EntryTypeValueError("@misc", reference.ref_type)
 
@@ -186,7 +186,7 @@ def build_website_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
 
 @staticmethod
 def build_misc_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
-    """Convert one generic reference DTO into a BibTeX entry."""
+    """Convert a generic reference into a BibTeX entry."""
     if reference.ref_type != Reference.ref_type_label:
         raise EntryTypeValueError("@misc", reference.ref_type)
 

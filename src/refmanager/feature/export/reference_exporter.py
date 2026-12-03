@@ -59,7 +59,7 @@ class BibtexReferenceExporter(ReferenceExporter):
         # Append ID suffix to the duplicates
         for ref_id, citation_key in ref_id_to_key.items():
             if citation_key in duplicate_keys:
-                ref_id_to_key[ref_id] = f"{citation_key}-{ref_id.hex[:4]}"
+                ref_id_to_key[ref_id] = f"{citation_key}-{ref_id.hex[-6:]}"
 
         if len(set(ref_id_to_key.values())) != len(ref_id_to_key):
             raise ValueError(

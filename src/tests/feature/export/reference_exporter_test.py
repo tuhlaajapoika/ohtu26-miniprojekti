@@ -137,8 +137,8 @@ class TestBibtexReferenceExporter(unittest.TestCase):
 
     def test_handles_citation_key_collision(self):
         """Test BibTex citation key collision when refs' author and year create the same keys"""
-        first_id = UUID("11110000-0000-0000-0000-000000000000")
-        second_id = UUID("22220000-0000-0000-0000-000000000000")
+        first_id = UUID("11110000-0000-0000-0000-000000001111")
+        second_id = UUID("22220000-0000-0000-0000-000000002222")
         references = [
             make_fake_ref(
                 ref_id=first_id,
@@ -160,13 +160,13 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         library = entrypoint.parse_string(destination.getvalue())
         self.assertEqual(
             [entry.key for entry in library.entries],
-            ["Example2025-1111", "Example2025-2222"],
+            ["Example2025-001111", "Example2025-002222"],
         )
 
     def test_reports_citation_key_collision(self):
         """Test BibTex citation key collision reporting when ID suffixes match"""
-        first_id = UUID("11110000-0000-0000-0000-000000000000")
-        second_id = UUID("11112222-0000-0000-0000-000000000000")
+        first_id = UUID("11110000-0000-0000-0000-000000001111")
+        second_id = UUID("11112222-0000-0000-0000-000000001111")
         references = [
             make_fake_ref(
                 ref_id=first_id,
