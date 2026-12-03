@@ -1,6 +1,6 @@
 # Refmanager
 
-[![CI](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/actions/workflows/main.yml/badge.svg)](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/actions/workflows/main.yml) [![codecov](https://codecov.io/gh/tuhlaajapoika/ohtu26-miniprojekti/graph/badge.svg?token=G6GRBLNY8Y)](https://codecov.io/gh/tuhlaajapoika/ohtu26-miniprojekti) [![Dependabot Updates](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/actions/workflows/dependabot/dependabot-updates)
+[![CI](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/actions/workflows/main.yml/badge.svg)](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/actions/workflows/main.yml) [![codecov](https://codecov.io/gh/tuhlaajapoika/ohtu26-miniprojekti/graph/badge.svg?token=G6GRBLNY8Y)](https://codecov.io/gh/tuhlaajapoika/ohtu26-miniprojekti) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/blob/main/LICENSE)
 
 [Product backlog](https://docs.google.com/spreadsheets/d/1E46lZ89yBtTZLuqJXB9Jw-JfQkdvF5RsjIRHC4t9CJo)
 
