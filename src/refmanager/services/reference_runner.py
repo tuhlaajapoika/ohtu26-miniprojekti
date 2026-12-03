@@ -5,6 +5,7 @@ from pathlib import Path
 from refmanager.config import DEFAULT_EXPORT_FILE
 from refmanager.exceptions import UserQuitException
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
+from refmanager.models.reference import Article, Book, Conference, Thesis, Website
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
 from refmanager.services.reference_dto_formatter import format_reference_dto
@@ -14,28 +15,28 @@ from refmanager.services.reference_listing import list_references
 
 # Reference type specific fields: (field name, prompt shown to the user)
 EXTRA_FIELDS = {
-    "Kirja": [
-        ("publisher", "Kustantaja: "),
-    ],
-    "Artikkeli": [
+    Article.ref_type_label: [
         ("journal", "Lehti: "),
         ("volume", "Vuosikerta (vol., voit jättää tyhjäksi):"),
         ("issue", "Numero (no., voit jättää tyhjäksi): "),
         ("pages", "Sivut (voit jättää tyhjäksi): "),
     ],
-    "Verkkosivu": [
-        ("url", "URL: "),
-        ("accessed_on", "Viittauspäivä (esim. 21.11.2026): "),
+    Book.ref_type_label: [
+        ("publisher", "Kustantaja: "),
     ],
-    "Konferenssijulkaisu": [
+    Conference.ref_type_label: [
         ("proceedings", "Julkaisun nimi tai julkaisusarja (voi jättää tyhjäksi): "),
     ],
-    "Opinnäytetyö tai väitöskirja": [
+    Thesis.ref_type_label: [
         ("institution", "Oppilaitos: "),
         (
             "thesis_type",
             "Työn tyyppi (esim. AMK-opinnäytetyö, pro gradu, väitöskirja)",
         ),
+    ],
+    Website.ref_type_label: [
+        ("url", "URL: "),
+        ("accessed_on", "Viittauspäivä (esim. 21.11.2026): "),
     ],
 }
 
