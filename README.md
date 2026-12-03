@@ -62,9 +62,6 @@ Kaikki valinnat näkyvät komennolla `uv run refmanager list --help`.
 
 ### Vienti BibTex-tiedostoon
 
-> [!NOTE]
-> Ohjelmiston nykyinen versio vie *ainoastaan artikkeliviitteet* BibTex-tiedostoon.
-
 Viitteiden vienti tapahtuu antamalla `refmanager`:lle komento `export`.
 
 Mikäli `venv`-ympäristö ei ole aktivoitu, lisää `uv run` esimerkkien alkuun.
