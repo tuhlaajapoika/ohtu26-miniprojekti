@@ -1,7 +1,7 @@
 import unittest
 
 from refmanager.services.author_names import (
-    display_name,
+    display_name_order,
     first_author_surname,
     format_author_list,
     split_authors,
@@ -55,13 +55,31 @@ class TestFirstAuthorSurname(unittest.TestCase):
 
 class TestDisplayName(unittest.TestCase):
     def test_firstname_lastname_unchanged(self):
-        self.assertEqual(display_name("Allan Collins"), "Allan Collins")
+        self.assertEqual(display_name_order("Allan Collins"), "Allan Collins")
 
     def test_lastname_comma_firstname_is_reordered(self):
-        self.assertEqual(display_name("Collins, Allan"), "Allan Collins")
+        self.assertEqual(display_name_order("Collins, Allan"), "Allan Collins")
 
     def test_lastname_with_comma_but_no_firstname(self):
-        self.assertEqual(display_name("Collins,"), "Collins")
+        self.assertEqual(display_name_order("Collins,"), "Collins")
+
+    def test_surname_first_reorders_firstname_lastname(self):
+        self.assertEqual(
+            display_name_order("Arto Vihavainen", surname_first=True),
+            "Vihavainen Arto",
+        )
+
+    def test_surname_first_keeps_multiple_forenames_together(self):
+        self.assertEqual(
+            display_name_order("John Seely Brown", surname_first=True),
+            "Brown John Seely",
+        )
+
+    def test_surname_first_accepts_comma_separated_name(self):
+        self.assertEqual(
+            display_name_order("Brown, John Seely", surname_first=True),
+            "Brown John Seely",
+        )
 
 
 class TestFormatAuthorList(unittest.TestCase):
@@ -84,6 +102,15 @@ class TestFormatAuthorList(unittest.TestCase):
         self.assertEqual(
             format_author_list("Collins, Allan & Brown, John Seely"),
             "Allan Collins and John Seely Brown",
+        )
+
+    def test_surname_first_formats_each_author_for_bibtex(self):
+        self.assertEqual(
+            format_author_list(
+                "Arto Vihavainen and Matti Paksula",
+                surname_first=True,
+            ),
+            "Vihavainen Arto and Paksula Matti",
         )
 
     def test_empty_author_text(self):

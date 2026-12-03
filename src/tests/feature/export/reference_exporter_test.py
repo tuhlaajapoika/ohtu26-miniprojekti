@@ -17,7 +17,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         reference = make_fake_ref(
             ref_id=uuid7,
             ref_type=Article.reference_type,
-            author="Matson Matti",
+            author="Matti Virtanen",
             title="A Magnificent Title",
             year=2025,
         )
@@ -28,7 +28,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
 
         self.assertEqual(len(library.entries), 1)
         self.assertEqual(library.entries[0].entry_type, "article")
-        self.assertEqual(library.entries[0].key, "Matson2025")
+        self.assertEqual(library.entries[0].key, "Virtanen2025")
         self.assertEqual(
             library.entries[0].fields_dict["title"].value,
             "A Magnificent Title",
@@ -46,7 +46,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
             ref_id=uuid7,
             ref_type=Article.reference_type,
             title="A Study of The References",
-            author="Meikäläinen Matti",
+            author="Matti Virtanen",
             year=2025,
             journal="The Journal of Examples",
             volume="12",
@@ -57,11 +57,11 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         entry = self.exporter.to_entry(reference)
 
         self.assertEqual(entry.entry_type, "article")
-        self.assertEqual(entry.key, "Meikäläinen2025")
+        self.assertEqual(entry.key, "Virtanen2025")
         self.assertEqual(
             {key: field.value for key, field in entry.fields_dict.items()},
             {
-                "author": "Meikäläinen Matti",
+                "author": "Virtanen Matti",
                 "title": "A Study of The References",
                 "year": "2025",
                 "journal": "The Journal of Examples",
@@ -71,12 +71,27 @@ class TestBibtexReferenceExporter(unittest.TestCase):
             },
         )
 
+    def test_formats_each_author_surname_first_for_bibtex(self):
+        reference = make_fake_ref(
+            ref_id=uuid7,
+            ref_type=Article.reference_type,
+            author="Arto Vihavainen and Matti Paksula",
+            year=2025,
+        )
+
+        entry = self.exporter.to_entry(reference)
+
+        self.assertEqual(
+            entry.fields_dict["author"].value,
+            "Vihavainen Arto and Paksula Matti",
+        )
+
     def test_omits_empty_optional_fields(self):
         reference = make_fake_ref(
             ref_id=uuid7,
             ref_type=Article.reference_type,
             title="A Study of The References",
-            author="Meikäläinen Matti",
+            author="Matti Virtanen",
             year=2025,
             journal="The Journal of Examples",
         )
@@ -99,13 +114,13 @@ class TestBibtexReferenceExporter(unittest.TestCase):
                 2011,
                 "VPL",
             ),
-            ("Lastname Firstname", 2025, "Lastname"),
+            ("Firstname Lastname", 2025, "Lastname"),
             ("Lastname, Firstname", 2025, "Lastname"),
-            ("Lastname Firstname & Button Benjamin", 2025, "LB"),
-            ("Lastname, Firstname & Button, Benjamin", 2025, "LB"),
-            ("Lastname, Firstname and Button, Benjamin", 2025, "LB"),
-            ("Lastname Firstname and Button Benjamin", 2025, "LB"),
-            ("Lastname&Button", 2025, "LB"),
+            ("Firstname Lastname & Martin Fowler", 2025, "LF"),
+            ("Lastname, Firstname & Fowler, Martin", 2025, "LF"),
+            ("Lastname, Firstname and Fowler, Martin", 2025, "LF"),
+            ("Firstname Lastname and Martin Fowler", 2025, "LF"),
+            ("Lastname&Fowler", 2025, "LF"),
             ("Väinö, Åsa and Öberg, Zoë", 2025, "VÖ"),
         )
 

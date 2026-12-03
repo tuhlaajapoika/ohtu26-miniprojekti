@@ -16,7 +16,7 @@ class TestReferenceExportService(unittest.TestCase):
         article_java = make_fake_ref(
             ref_id=uuid7,
             ref_type=Article.reference_type,
-            author="Meikäläinen Matti",
+            author="Matti Virtanen",
             title="A Study of The References",
             year=2025,
             tags="code, java",
@@ -24,7 +24,7 @@ class TestReferenceExportService(unittest.TestCase):
         article_python = make_fake_ref(
             ref_id=uuid7,
             ref_type=Article.reference_type,
-            author="Meikäläinen Matti",
+            author="Matti Virtanen and Mikko Partanen",
             title="The Last Study of The References",
             year=2026,
             tags="code, python",
@@ -32,7 +32,7 @@ class TestReferenceExportService(unittest.TestCase):
         book = make_fake_ref(
             ref_id=uuid7,
             ref_type=Book.reference_type,
-            author="Mustonen Mikko",
+            author="Mikko Partanen",
             year=2025,
             tags="linux",
         )
@@ -50,14 +50,14 @@ class TestReferenceExportService(unittest.TestCase):
         library = entrypoint.parse_string(destination.getvalue())
         self.assertEqual(
             [entry.key for entry in library.entries],
-            ["Meikäläinen2025", "Meikäläinen2026", "Mustonen2025"],
+            ["Virtanen2025", "VP2026", "Partanen2025"],
         )
 
     def test_selects_many_references_with_one_tag(self):
         article_java = make_fake_ref(
             ref_id=uuid7,
             ref_type=Article.reference_type,
-            author="Meikäläinen Matti",
+            author="Matti Virtanen",
             title="A Study of The References",
             year=2025,
             tags="code, java",
@@ -65,7 +65,7 @@ class TestReferenceExportService(unittest.TestCase):
         article_python = make_fake_ref(
             ref_id=uuid7,
             ref_type=Article.reference_type,
-            author="Meikäläinen Matti",
+            author="Matti Virtanen and Mikko Partanen",
             title="The Last Study of The References",
             year=2026,
             tags="code, python",
@@ -73,7 +73,7 @@ class TestReferenceExportService(unittest.TestCase):
         book = make_fake_ref(
             ref_id=uuid7,
             ref_type=Book.reference_type,
-            author="Mustonen Mikko",
+            author="Mikko Partanen",
             year=2025,
             tags="linux",
         )
@@ -94,14 +94,14 @@ class TestReferenceExportService(unittest.TestCase):
         self.assertEqual(library.entries[1].entry_type, "article")
         self.assertEqual(
             [entry.key for entry in library.entries],
-            ["Meikäläinen2025", "Meikäläinen2026"],
+            ["Virtanen2025", "VP2026"],
         )
 
     def test_selects_many_references_with_multiple_tags(self):
         article_java = make_fake_ref(
             ref_id=uuid7,
             ref_type=Article.reference_type,
-            author="Meikäläinen Matti",
+            author="Matti Virtanen",
             title="A Study of The References",
             year=2025,
             tags="code, java",
@@ -109,14 +109,14 @@ class TestReferenceExportService(unittest.TestCase):
         article_python = make_fake_ref(
             ref_id=uuid7,
             ref_type=Article.reference_type,
-            author="Meikäläinen Matti",
+            author="Matti Virtanen and Mikko Partanen",
             title="The Last Study of The References",
             year=2026,
             tags="code, python",
         )
         book = make_fake_ref(
             ref_id=uuid7,
-            author="Mustonen Mikko",
+            author="Mikko Partanen",
             year=2025,
             tags="linux",
         )
@@ -138,5 +138,5 @@ class TestReferenceExportService(unittest.TestCase):
         self.assertEqual(library.entries[2].entry_type, "book")
         self.assertEqual(
             [entry.key for entry in library.entries],
-            ["Meikäläinen2025", "Meikäläinen2026", "Mustonen2025"],
+            ["Virtanen2025", "VP2026", "Partanen2025"],
         )

@@ -1,5 +1,3 @@
-import re
-
 from bibtexparser.model import Entry, Field
 
 from refmanager.models.reference import (
@@ -11,6 +9,7 @@ from refmanager.models.reference import (
     Website,
 )
 from refmanager.models.reference_dto import ReferenceDTO
+from refmanager.services.author_names import format_author_list, split_authors, surname
 
 
 class EntryTypeValueError(ValueError):
@@ -210,7 +209,7 @@ def build_misc_entry(reference: ReferenceDTO) -> Entry:
 def format_author_field(author: str) -> str:
     """Format author field as required by BibTex"""
     # see: Protecting capital letters
-    return author
+    return format_author_list(author, surname_first=True)
 
 
 def format_title_field(title: str) -> str:
@@ -237,21 +236,7 @@ def entry_key(reference: ReferenceDTO | None) -> str:
     # Select the first four characters of the id.
     # id_snip = reference.ref_id.hex[:4] # -{id_snip}
 
-    # splitting
-    authors = [
-        author.strip()
-        for author in re.split(
-            r"\s*(?:&|\band\b)\s*", reference.author, flags=re.IGNORECASE
-        )
-        if author.strip()
-    ]
-
-    surnames = []
-    for author in authors:
-        surname = author.split(",", maxsplit=1)[0].strip()
-        if "," not in author:
-            surname = author.split(maxsplit=1)[0]
-        surnames.append(surname)
+    surnames = [surname(author) for author in split_authors(reference.author)]
 
     key_name = (
         surnames[0]
