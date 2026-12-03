@@ -1,4 +1,5 @@
 import os
+from dataclasses import replace
 
 from refmanager.exceptions import UserQuitException
 from refmanager.models.reference import (
@@ -57,9 +58,14 @@ def _when_editing_reference(repository, io, extra_fields, reference: ReferenceDT
     year = _prompt_year(io, reference.year)
     extra = _prompt_extra_fields(io, extra_fields, reference)
 
-    updated = _build_updated_reference(
-        reference, title, author, author_type, year, extra
-    )
+    updated_fields = {
+        **extra,
+        "title": title,
+        "author": author,
+        "author_type": author_type,
+        "year": year,
+    }
+    updated = _build_updated_reference(reference, updated_fields)
     repository.save(updated)
     io.write("Viite päivitetty.")
 
@@ -119,32 +125,9 @@ def _prompt_extra_fields(io, extra_fields, reference: ReferenceDTO):
 
 def _build_updated_reference(
     reference: ReferenceDTO,
-    title: str,
-    author: str,
-    author_type: str,
-    year: int,
-    extra: dict,
+    updated_fields: dict[str, object],
 ) -> ReferenceDTO:
-    return ReferenceDTO(
-        ref_id=reference.ref_id,
-        ref_type=reference.ref_type,
-        title=title,
-        author=author,
-        author_type=author_type,
-        year=year,
-        publisher=extra.get("publisher", reference.publisher),
-        journal=extra.get("journal", reference.journal),
-        volume=extra.get("volume", reference.volume),
-        issue=extra.get("issue", reference.issue),
-        pages=extra.get("pages", reference.pages),
-        url=extra.get("url", reference.url),
-        accessed_on=extra.get("accessed_on", reference.accessed_on),
-        proceedings=extra.get("proceedings", reference.proceedings),
-        institution=extra.get("institution", reference.institution),
-        thesis_type=extra.get("thesis_type", reference.thesis_type),
-        tags=reference.tags,
-        doi=extra.get("doi", reference.doi),
-    )
+    return replace(reference, **updated_fields)
 
 
 def _ask(io, prompt):
