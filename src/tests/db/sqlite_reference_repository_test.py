@@ -284,4 +284,5 @@ class TestSqliteReferenceRepository(unittest.TestCase):
         self.assertEqual(len(columns), len(fields(ReferenceDTO)))
         # tags column is found (but empty)
         self.assertEqual(found.tags, "")
-        self.assertEqual(version, 2)
+        self.assertEqual(found.doi, "")
+        self.assertEqual(version, 3)

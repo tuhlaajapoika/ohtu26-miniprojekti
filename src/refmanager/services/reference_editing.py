@@ -34,7 +34,9 @@ def _select_reference_to_edit(repository, io):
         if choice in ref_options:
             return ref_options[choice]
 
-        io.write(f"Ei ole viitettä: '{choice}'. Katso yläpuolelta vaihtoehdot.{os.linesep}")
+        io.write(
+            f"Ei ole viitettä: '{choice}'. Katso yläpuolelta vaihtoehdot.{os.linesep}"
+        )
 
 
 def _when_editing_reference(repository, io, extra_fields, reference: ReferenceDTO):
@@ -57,9 +59,7 @@ def _when_editing_reference(repository, io, extra_fields, reference: ReferenceDT
 
 def _prompt_year(io, current_year):
     while True:
-        year_query = _check_cancel(
-            _ask(io, f"Vuosi [{current_year}]: ")
-        ).strip()
+        year_query = _check_cancel(_ask(io, f"Vuosi [{current_year}]: ")).strip()
 
         if not year_query:
             return current_year
@@ -82,6 +82,10 @@ def _prompt_extra_fields(io, extra_fields, reference: ReferenceDTO):
 
         new_value = _check_cancel(_ask(io, prompt_text)).strip()
         updates[field] = new_value if new_value else current_value
+
+    current_doi = reference.doi or "ei asetettu"
+    doi_query = _check_cancel(_ask(io, f"DOI [{current_doi}]: ")).strip()
+    updates["doi"] = doi_query if doi_query else reference.doi
 
     return updates
 
@@ -110,6 +114,7 @@ def _build_updated_reference(
         institution=extra.get("institution", reference.institution),
         thesis_type=extra.get("thesis_type", reference.thesis_type),
         tags=reference.tags,
+        doi=extra.get("doi", reference.doi),
     )
 
 

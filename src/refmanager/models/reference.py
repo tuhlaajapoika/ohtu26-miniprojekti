@@ -14,6 +14,7 @@ class Reference:
     author: str
     year: int
     tags: str = ""
+    doi: str = ""
 
     reference_type: ClassVar[str] = "Muu"
 

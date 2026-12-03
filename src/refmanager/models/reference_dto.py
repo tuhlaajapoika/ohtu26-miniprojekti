@@ -22,3 +22,4 @@ class ReferenceDTO:  # pylint: disable=too-many-instance-attributes
     institution: str = ""
     thesis_type: str = ""
     tags: str = ""
+    doi: str = ""

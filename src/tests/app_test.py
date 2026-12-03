@@ -145,6 +145,7 @@ class TestApp(unittest.TestCase):
             title="Clean Code",
             publisher="Prentice Hall",
             tags="",
+            doi="",
         )
         _repository = SimpleNamespace(find_all=lambda: [_reference])
         _app = App(ref_repository=_repository, io=self._io)
@@ -162,6 +163,7 @@ class TestApp(unittest.TestCase):
             title="Clean Code",
             publisher="Prentice Hall",
             tags="",
+            doi="",
         )
         _repository = SimpleNamespace(find_all=lambda: [_reference])
         _app = App(ref_repository=_repository, io=self._io)

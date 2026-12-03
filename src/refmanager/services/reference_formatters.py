@@ -36,6 +36,8 @@ class ListingReferenceFormatter:  # pylint: disable=too-few-public-methods
         text = f"{text} {reference.year}"
         if reference.tags:
             text += f" [tagit: {reference.tags.replace(',', ', ')}]"
+        if reference.doi:
+            text += f". DOI: {reference.doi}"
         return text
 
     @staticmethod

@@ -198,13 +198,16 @@ class ReferenceRunner:
             "proceedings": "",
             "institution": "",
             "thesis_type": "",
+            "doi": ",",
         }
 
         for field, prompt in EXTRA_FIELDS.get(ref_type, []):
             details[field] = self._ask(prompt)
 
-            if tags is None:
-                tags = self._ask("Tagit (erota pilkulla, voit jättää tyhjäksi): ")
-            details["tags"] = normalize_tags(tags)
+        details["doi"] = self._ask("DOI (Voit jättää tyhjäksi): ")
+
+        if tags is None:
+            tags = self._ask("Tagit (erota pilkulla, voit jättää tyhjäksi): ")
+        details["tags"] = normalize_tags(tags)
 
         return details

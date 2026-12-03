@@ -16,6 +16,7 @@ _REFERENCE_COLUMNS = (
     "institution",
     "thesis_type",
     "tags",
+    "doi",
 )
 _REFERENCE_COLUMN_LIST = ", ".join(_REFERENCE_COLUMNS)
 
@@ -87,7 +88,8 @@ VALUES (
     :proceedings,
     :institution,
     :thesis_type,
-    :tags
+    :tags,
+    :doi
 )
 ON CONFLICT(reference_id) DO UPDATE SET {_REFERENCE_UPDATE_LIST};
 """

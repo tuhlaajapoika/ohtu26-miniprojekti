@@ -143,6 +143,7 @@ class TestCreateReferenceTags(unittest.TestCase):
                 "Robert C. Martin",
                 "2008",
                 "Prentice Hall",
+                "",
                 " koodi, ohjelmointi ,, ",
             ]
         )
@@ -152,14 +153,16 @@ class TestCreateReferenceTags(unittest.TestCase):
 
     def test_tags_can_be_left_empty(self):
         io = FakeIO(
-            ["2", "Clean Code", "Robert C. Martin", "2008", "Prentice Hall", ""]
+            ["2", "Clean Code", "Robert C. Martin", "2008", "Prentice Hall", "", ""]
         )
         runner = ReferenceRunner(FakeRepository([]), io)
 
         self.assertEqual(runner.create_reference().tags, "")
 
     def test_tag_argument_skips_the_tag_question(self):
-        io = FakeIO(["2", "Clean Code", "Robert C. Martin", "2008", "Prentice Hall"])
+        io = FakeIO(
+            ["2", "Clean Code", "Robert C. Martin", "2008", "Prentice Hall", ""]
+        )
         runner = ReferenceRunner(FakeRepository([]), io)
 
         reference = runner.create_reference(tags=["koodi", "ohjelmointi"])
