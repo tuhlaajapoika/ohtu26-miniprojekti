@@ -4,8 +4,12 @@ from uuid import UUID, uuid7
 
 from bibtexparser import entrypoint
 
+from refmanager.feature.export.bibtex.field_formatters import (
+    check_capitalisation,
+    format_bibtex_field,
+)
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
-from refmanager.models.reference import AUTHOR_TYPE_ORGANIZATION, Article
+from refmanager.models.reference import AUTHOR_TYPE_ORGANIZATION, Article, Website
 from tests.fake import make_fake_ref
 
 
@@ -61,21 +65,77 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         self.assertEqual(
             {key: field.value for key, field in entry.fields_dict.items()},
             {
-                "author": "Virtanen Matti",
+                "author": "Virtanen, Matti",
                 "title": "A Study of The References",
                 "year": "2025",
                 "journal": "The Journal of Examples",
                 "volume": "12",
                 "number": "3",
-                "pages": "45-67",
+                "pages": "45--67",
             },
+        )
+
+    def test_formats_string_fields_without_converting_utf8_accents(self):
+        reference = make_fake_ref(
+            ref_id=uuid7(),
+            ref_type=Article.ref_type_label,
+            title="NASA & Gödel",
+            author="Matti NASA",
+            year=2025,
+            journal="Research & Development",
+            pages="10_20",
+        )
+
+        entry = self.exporter.to_entry(reference)
+
+        self.assertEqual(entry.fields_dict["author"].value, "{NASA}, Matti")
+        self.assertEqual(entry.fields_dict["title"].value, r"{NASA} \& Gödel")
+        self.assertEqual(
+            entry.fields_dict["journal"].value,
+            r"Research \& Development",
+        )
+        self.assertEqual(entry.fields_dict["pages"].value, r"10\_20")
+
+    def test_preserves_latex_math_and_url_values(self):
+        reference = make_fake_ref(
+            ref_id=uuid7(),
+            ref_type=Website.ref_type_label,
+            title=r"The {\TeX}book and $O(n)$",
+            author="Matti Virtanen",
+            year=2025,
+            url="https://example.org/a_b?x=5&y=6",
+        )
+
+        entry = self.exporter.to_entry(reference)
+
+        self.assertEqual(
+            entry.fields_dict["title"].value,
+            r"The {\TeX}book and $O(n)$",
+        )
+        self.assertEqual(
+            entry.fields_dict["howpublished"].value,
+            r"\url{https://example.org/a_b?x=5&y=6}",
+        )
+
+    def test_wraps_capital_runs_and_escapes_specials(self):
+        self.assertEqual(
+            check_capitalisation("NASA and ÅÄÖ"),
+            "{NASA} and {ÅÄÖ}",
+        )
+        self.assertEqual(
+            format_bibtex_field(r"# $5 % & _ ~ ^" + "\\"),
+            r"\# \$5 \% \& \_ \textasciitilde{} \textasciicircum{}\textbackslash{}",
+        )
+        self.assertEqual(
+            format_bibtex_field(r"{\"a}"),
+            r"{\"a}",
         )
 
     def test_formats_each_author_surname_first_for_bibtex(self):
         reference = make_fake_ref(
             ref_id=uuid7(),
             ref_type=Article.ref_type_label,
-            author="Arto Vihavainen and Matti Paksula",
+            author="Arto Vihavainen and Matti Paksula and Matti Luukkainen",
             year=2025,
         )
 
@@ -83,7 +143,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
 
         self.assertEqual(
             entry.fields_dict["author"].value,
-            "Vihavainen Arto and Paksula Matti",
+            "Vihavainen, Arto and Paksula, Matti and Luukkainen, Matti",
         )
 
     def test_preserves_organization_author_as_bibtex_literal(self):

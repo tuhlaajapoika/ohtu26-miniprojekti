@@ -34,7 +34,7 @@ def display_name_order(author: str, surname_first: bool = False) -> str:
 
     Args:
         author (str): full author name
-        surname_first (bool, optional): use "Surname Forename" order. Defaults to False.
+        surname_first (bool, optional): use "Surname, Fore Middle" format. Defaults to False.
 
     Returns:
         str: author name in selected order
@@ -43,11 +43,11 @@ def display_name_order(author: str, surname_first: bool = False) -> str:
     if surname_first:
         if "," in author:
             last, first = (part.strip() for part in author.split(",", maxsplit=1))
-            return f"{last} {first}" if first else last
+            return f"{last}, {first}" if first else last
         name_parts = author.split()
         if len(name_parts) < 2:
             return author
-        return f"{name_parts[-1]} {' '.join(name_parts[:-1])}"
+        return f"{name_parts[-1]}, {' '.join(name_parts[:-1])}"
 
     if "," not in author:
         return author
@@ -55,14 +55,29 @@ def display_name_order(author: str, surname_first: bool = False) -> str:
     return f"{first} {last}" if first else last
 
 
-def format_author_list(author_text: str, surname_first: bool = False) -> str:
-    """Return authors in readable form and the requested name order."""
+def format_author_list(
+    author_text: str,
+    surname_first: bool = False,
+    oxford_comma: bool = True,
+) -> str:
+    """Return authors in readable form and the requested name order.
+
+    Args:
+        author_text (str): string containing author(s)
+        surname_first (bool, optional): when True, place surname first. Defaults to False.
+        oxford_comma (bool, optional): when True, use Oxford comma. Defaults to True.
+
+    Returns:
+        str: formatted author name with proper name separation
+    """
     authors = [
         display_name_order(author, surname_first=surname_first)
         for author in split_authors(author_text)
     ]
     if len(authors) <= 1:
         return "".join(authors)
+    if not oxford_comma:
+        return " and ".join(authors)
     if len(authors) == 2:
         return f"{authors[0]} and {authors[1]}"
     return ", ".join(authors[:-1]) + ", and " + authors[-1]

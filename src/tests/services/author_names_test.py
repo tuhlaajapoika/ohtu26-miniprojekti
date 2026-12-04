@@ -66,19 +66,19 @@ class TestDisplayName(unittest.TestCase):
     def test_surname_first_reorders_firstname_lastname(self):
         self.assertEqual(
             display_name_order("Arto Vihavainen", surname_first=True),
-            "Vihavainen Arto",
+            "Vihavainen, Arto",
         )
 
     def test_surname_first_keeps_multiple_forenames_together(self):
         self.assertEqual(
             display_name_order("John Seely Brown", surname_first=True),
-            "Brown John Seely",
+            "Brown, John Seely",
         )
 
     def test_surname_first_accepts_comma_separated_name(self):
         self.assertEqual(
             display_name_order("Brown, John Seely", surname_first=True),
-            "Brown John Seely",
+            "Brown, John Seely",
         )
 
 
@@ -110,7 +110,7 @@ class TestFormatAuthorList(unittest.TestCase):
                 "Arto Vihavainen and Matti Paksula",
                 surname_first=True,
             ),
-            "Vihavainen Arto and Paksula Matti",
+            "Vihavainen, Arto and Paksula, Matti",
         )
 
     def test_empty_author_text(self):
