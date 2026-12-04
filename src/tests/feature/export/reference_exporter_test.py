@@ -127,9 +127,6 @@ class TestBibtexReferenceExporter(unittest.TestCase):
             url="https://example.com/",
         )
 
-        # title = {Improved Bounds for the ${O}(n \log n)$ Case}
-        # title = {The $20^{th}$ Annual Meeting of {BibTeX} Users}
-
         entry_one = self.exporter.to_entry(ref_one)
         entry_two = self.exporter.to_entry(ref_two)
 
