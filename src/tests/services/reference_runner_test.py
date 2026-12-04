@@ -1,9 +1,15 @@
 import unittest
 import uuid
 from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from refmanager.exceptions import UserQuitException
-from refmanager.models.reference import AUTHOR_TYPE_ORGANIZATION, AUTHOR_TYPE_PERSON
+from refmanager.models.reference import (
+    AUTHOR_TYPE_ORGANIZATION,
+    AUTHOR_TYPE_PERSON,
+    Article,
+)
 from refmanager.services.reference_runner import ReferenceRunner
 from tests.fake import FakeIO, FakeRepository, make_fake_ref
 
@@ -214,3 +220,59 @@ class TestCreateReferenceTags(unittest.TestCase):
 
         self.assertEqual(reference.tags, "koodi,ohjelmointi")
         self.assertEqual(io.inputs, [])
+
+
+class TestExportOverwrite(unittest.TestCase):
+    def test_existing_file_is_preserved_when_overwrite_is_declined(self):
+        with TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "references.bib"
+            path.write_text("existing content", encoding="utf-8")
+            io = FakeIO(["e"])
+            repository = FakeRepository([])
+            runner = ReferenceRunner(repository, io)
+
+            runner.run("export", export_path=path)
+
+            self.assertEqual(path.read_text(encoding="utf-8"), "existing content")
+            self.assertIn("Vienti peruutettu.", io.outputs)
+
+    def test_existing_file_is_replaced_after_confirmation(self):
+        with TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "references.bib"
+            path.write_text("existing content", encoding="utf-8")
+            reference = make_fake_ref(
+                ref_id=uuid.uuid7(),
+                ref_type=Article.ref_type_label,
+                author="Matti Virtanen",
+                title="A New Article",
+                year=2025,
+            )
+            io = FakeIO(["k"])
+            runner = ReferenceRunner(FakeRepository([reference]), io)
+
+            runner.run("export", export_path=path)
+
+            content = path.read_text(encoding="utf-8")
+            self.assertNotEqual(content, "existing content")
+            self.assertIn("@article", content)
+            self.assertIn("Viitteet viety tiedostoon", io.outputs[-1])
+
+    def test_existing_file_export_is_interrupted_after_wrong_user_input(self):
+        with TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "references.bib"
+            path.write_text("existing content", encoding="utf-8")
+            reference = make_fake_ref(
+                ref_id=uuid.uuid7(),
+                ref_type=Article.ref_type_label,
+                author="Matti Virtanen",
+                title="A New Article",
+                year=2025,
+            )
+            io = FakeIO(["z"])
+            runner = ReferenceRunner(FakeRepository([reference]), io)
+            runner.run("export", export_path=path)
+            self.assertIn("Virheellinen valinta.", io.outputs[-1])
+
+            content = path.read_text(encoding="utf-8")
+            self.assertEqual(content, "existing content")
+            self.assertNotIn("@article", content)

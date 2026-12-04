@@ -61,6 +61,7 @@ class BibtexReferenceExporter(ReferenceExporter):
             ref_id = reference.ref_id
             citation_key = ref_id_to_key[ref_id]
             if citation_key in duplicate_keys:
+                # select alpha-numeric characters to append
                 title_prefix = "".join(
                     character for character in reference.title if character.isalnum()
                 )[:6]

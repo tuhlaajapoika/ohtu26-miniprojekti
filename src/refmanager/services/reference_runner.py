@@ -64,7 +64,7 @@ class ReferenceRunner:
     def run(
         self,
         command,
-        export_path: str = DEFAULT_EXPORT_FILE,
+        export_path: str | Path = DEFAULT_EXPORT_FILE,
         filters: dict | None = None,
         tags: list[str] | None = None,
     ):
@@ -103,12 +103,26 @@ class ReferenceRunner:
         self._when_deleting_reference(reference)
 
     def _export_references(self, export_path, tags):
+        _path = Path(export_path)
+        if _path.is_file():
+            choice = self._ask(
+                f"Tiedosto {_path} on jo olemassa. Korvataanko se [k/e]? "
+            )
+            match choice.lower():
+                case "k" | "y":
+                    pass
+                case "e" | "n":
+                    self.io.write("Vienti peruutettu.")
+                    return
+                case _:
+                    self.io.write("Virheellinen valinta.")
+                    return
+
         _ref_export_service = ReferenceExportService(
             io=self.io,
             repository=self.repository,
             exporter=BibtexReferenceExporter(),
         )
-        _path = Path(export_path)
         with _path.open("w", encoding="utf-8") as _dest:
             _count = _ref_export_service.export(_dest, tags)
         self.io.write(f"Viitteet viety tiedostoon {_path} ({_count} kpl).")
