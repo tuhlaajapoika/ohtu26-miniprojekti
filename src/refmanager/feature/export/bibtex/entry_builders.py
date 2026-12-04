@@ -1,3 +1,5 @@
+import re
+
 from bibtexparser.model import Entry, Field
 
 from refmanager.feature.export.bibtex.field_formatters import (
@@ -15,6 +17,16 @@ from refmanager.models.reference import (
     Website,
 )
 from refmanager.models.reference_dto import ReferenceDTO
+
+_PHD_THESIS_PATTERN = re.compile(
+    r"ph\.?\s*d\.?|habilitation|doct|toht|dissertation|väit", re.IGNORECASE
+)
+_BACHELOR_THESIS_PATTERN = re.compile(
+    r"bachelor|kand|ammattikorkeakoul|(?<!\w)amk(?!\w)", re.IGNORECASE
+)
+_MASTERS_THESIS_PATTERN = re.compile(
+    r"master|maister|gradu|diplom|licen[ct]iat|lisensiaat", re.IGNORECASE
+)
 
 
 class EntryTypeValueError(ValueError):
@@ -125,28 +137,20 @@ def build_thesis_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     if reference.ref_type != Thesis.ref_type_label:
         raise EntryTypeValueError("@phdthesis OR @mastersthesis", reference.ref_type)
 
-    # regex search reference.thesis_type
-    #   - re_phd: "phd|habilitation|(:?doct.*|tohto.*)|(:?dissertation|väitös)"
-    #   - re_master: "(?:master.*|maister.*)|.*gradu"
-    #   - re_bachelor: "(:?bachelor.*|kandi.*)"
-    # if or case statement?
-    #
-    # Entry type: @phdthesis OR @mastersthesis
-    # Bachelor's:
-    # @mastersthesis, type = {Bachelor's thesis}
-    #
-    # Ger. diplom thesis:
-    # @mastersthesis, type = {Diplomarbeit}
-    #
-    # Licenciate:
-    # @mastersthesis, type = {Licentiate thesis}
-    #
-    # PhD:
-    # @phdthesis, type = {{PhD} dissertation}
-    # @phdthesis, type = {Habilitation thesis}
-
     _entry_type = "mastersthesis"
     _type_bib_format = None
+    thesis_type = reference.thesis_type.strip()
+    if _PHD_THESIS_PATTERN.search(thesis_type):
+        _entry_type = "phdthesis"
+        _type_bib_format = (
+            "Habilitation thesis"
+            if re.search(r"habilitation", thesis_type, re.IGNORECASE)
+            else "{PhD} dissertation"
+        )
+    elif _BACHELOR_THESIS_PATTERN.search(thesis_type):
+        _type_bib_format = "Bachelor's thesis"
+    elif _MASTERS_THESIS_PATTERN.search(thesis_type):
+        _type_bib_format = thesis_type
 
     # BibTex uses school instead of institution
     _school_bib_format = reference.institution

@@ -1,15 +1,27 @@
 import unittest
 from io import StringIO
+from unittest.mock import Mock
 from uuid import UUID, uuid7
 
 from bibtexparser import entrypoint
 
+from refmanager.feature.export.bibtex import entry_builders
+from refmanager.feature.export.bibtex.entry_builders import EntryTypeValueError
 from refmanager.feature.export.bibtex.field_formatters import (
     check_capitalisation,
     format_bibtex_field,
 )
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
-from refmanager.models.reference import AUTHOR_TYPE_ORGANIZATION, Article, Website
+from refmanager.models.reference import (
+    AUTHOR_TYPE_ORGANIZATION,
+    Article,
+    Book,
+    Conference,
+    Reference,
+    Thesis,
+    Website,
+)
+from refmanager.models.reference_dto import ReferenceDTO
 from tests.fake import make_fake_ref
 
 
@@ -185,6 +197,40 @@ class TestBibtexReferenceExporter(unittest.TestCase):
             "{Open Container Initiative}",
         )
 
+    def test_maps_thesis_types_to_bibtex_entries(self):
+        cases = (
+            ("PhD dissertation", "phdthesis", "{PhD} dissertation"),
+            ("Väitöskirja", "phdthesis", "{PhD} dissertation"),
+            ("Habilitation thesis", "phdthesis", "Habilitation thesis"),
+            ("Pro gradu", "mastersthesis", "Pro gradu"),
+            ("Diplomarbeit", "mastersthesis", "Diplomarbeit"),
+            ("AMK-opinnäytetyö", "mastersthesis", "Bachelor's thesis"),
+            ("Kandidaatintutkielma", "mastersthesis", "Bachelor's thesis"),
+            ("", "mastersthesis", None),
+        )
+
+        for thesis_type, expected_entry_type, expected_type in cases:
+            with self.subTest(thesis_type=thesis_type):
+                reference = make_fake_ref(
+                    ref_id=uuid7(),
+                    ref_type=Thesis.ref_type_label,
+                    author="Matti Virtanen",
+                    year=2025,
+                    institution="University of Example",
+                    thesis_type=thesis_type,
+                )
+
+                entry = self.exporter.to_entry(reference)
+
+                self.assertEqual(entry.entry_type, expected_entry_type)
+                if expected_type is None:
+                    self.assertNotIn("type", entry.fields_dict)
+                else:
+                    self.assertEqual(
+                        entry.fields_dict["type"].value,
+                        expected_type,
+                    )
+
     def test_omits_empty_optional_fields(self):
         reference = make_fake_ref(
             ref_id=uuid7(),
@@ -288,3 +334,39 @@ class TestBibtexReferenceExporter(unittest.TestCase):
             "BibTeX citation keys still collide after adding title suffixes",
         ):
             self.exporter.export(references, destination)
+
+
+class TestMockBibtexReferenceExporter(unittest.TestCase):
+    def test_builders_raise_entry_type_error_for_mismatched_reference_types(self):
+        cases = (
+            (entry_builders.build_article_entry, Book.ref_type_label, "@article"),
+            (entry_builders.build_book_entry, Article.ref_type_label, "@book"),
+            (
+                entry_builders.build_conference_entry,
+                Reference.ref_type_label,
+                "@inproceedings",
+            ),
+            (
+                entry_builders.build_thesis_entry,
+                Article.ref_type_label,
+                "@phdthesis OR @mastersthesis",
+            ),
+            (entry_builders.build_website_entry, Article.ref_type_label, "@misc"),
+            (entry_builders.build_misc_entry, Conference.ref_type_label, "@misc"),
+        )
+
+        for builder, reference_type, bibtex_type in cases:
+            with self.subTest(builder=builder.__name__):
+                reference = Mock(spec=ReferenceDTO)
+                reference.ref_type = reference_type
+
+                with self.assertRaises(EntryTypeValueError) as raised:
+                    builder(reference, "TestKey")
+
+                self.assertEqual(raised.exception.bibtex_type, bibtex_type)
+                self.assertEqual(raised.exception.reference_type, reference_type)
+                self.assertEqual(
+                    str(raised.exception),
+                    f"Cannot build BibTeX {bibtex_type} from reference type "
+                    f"{reference_type!r}",
+                )
