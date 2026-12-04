@@ -56,14 +56,19 @@ class BibtexReferenceExporter(ReferenceExporter):
                 duplicate_keys.add(citation_key)
             seen_keys.add(citation_key)
 
-        # Append ID suffix to the duplicates
-        for ref_id, citation_key in ref_id_to_key.items():
+        # Append a stable title prefix to duplicate keys.
+        for reference in _references:
+            ref_id = reference.ref_id
+            citation_key = ref_id_to_key[ref_id]
             if citation_key in duplicate_keys:
-                ref_id_to_key[ref_id] = f"{citation_key}-{ref_id.hex[-6:]}"
+                title_prefix = "".join(
+                    character for character in reference.title if character.isalnum()
+                )[:6]
+                ref_id_to_key[ref_id] = f"{citation_key}-{title_prefix}"
 
         if len(set(ref_id_to_key.values())) != len(ref_id_to_key):
             raise ValueError(
-                "BibTeX citation keys collision happened with reference ID suffixes"
+                "BibTeX citation keys still collide after adding title suffixes"
             )
 
         # Create Blocks and export

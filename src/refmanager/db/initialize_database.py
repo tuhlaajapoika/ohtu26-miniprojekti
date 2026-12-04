@@ -100,7 +100,7 @@ def warm_up_database(connection: Connection) -> int:
             issue="7",
             pages="365-375",
             # month = "jul",
-            # doi = "10.1145/361011.361061",
+            doi="10.1145/361011.361061",
             tags="example,sample",
         ),
         ReferenceDTO(

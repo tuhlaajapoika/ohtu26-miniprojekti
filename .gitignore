@@ -2,6 +2,25 @@
 references*.db
 *.bib
 
+# LaTeX
+tex/*.dvi
+tex/*.aux
+tex/*.pdf
+tex/*.log
+tex/*.toc
+tex/*.lot
+tex/*.lof
+tex/*.bcf
+tex/*.run.xml
+tex/*.bbl
+tex/*.blg
+tex/*.out
+tex/*.html
+# include generated bib and pdf examples
+!tex/testi.bib
+!tex/testi.pdf
+
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

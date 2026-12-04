@@ -1,0 +1,96 @@
+\DocumentMetadata{testphase={phase-III,math,tabular}, pdfversion=2.0, pdfstandard=A-4, lang=fi}
+
+\documentclass[utf8,bachelor,accessibility,manualbib]{gradu3}
+% Pohja: https://gitlab.jyu.fi/latex-thesis-classes/ttl-gradu
+% manualbib: ohita gradu3:n tyyli biblatex-chigago
+
+\usepackage[
+  backend=biber,
+  style=numeric,
+]{biblatex}
+
+\usepackage{amsmath}
+
+% HUOM! Tämän tulee olla viimeinen \usepackage koko dokumentissa!
+\usepackage[bookmarksopen,bookmarksnumbered,linktocpage]{hyperref}
+
+\addbibresource{testi.bib} % Lähdetietokannan tiedostonimi
+
+\begin{document}
+
+\title{Refmanager}
+\translatedtitle{Refmanager}
+\studyline{Studyline}
+
+\tiivistelma{tiivistelmä}
+
+\avainsanat{avainsanat}
+
+\abstract{abstract}
+
+\keywords{keywords}
+
+\author{Projektitiimi}
+\contactinformation{\texttt{contactinformation}}
+\supervisor{supervisor}
+
+\subject{\-}
+
+\maketitle
+
+\mainmatter
+
+\chapter{Johdanto}
+
+Komennolla \texttt{refmanager export -o testi.tex} saat vietyä lähdeviitteet
+BibTex-tiedostoon. Siirrä kyseinen testitiedosto tämän dokumentin kansioon.
+Dokumentti olettaa, että \TeX varten tarvittavat ohjelmat ja paketit on asennettu.
+Suorita seuraavat komennot:
+
+\begin{itemize}
+  \item \texttt{lualatex testi.tex}
+  \item \texttt{biber testi}
+  \item \texttt{lualatex testi.tex}
+  \item \texttt{lualatex testi.tex}
+\end{itemize}
+
+Tämän \TeX-dokumentin pohjana käytetään Jyväskylän yliopiston \textit{gradu3.cls}-tiedostoa,
+jonka lisenssi on määritelty tiedostossa \textit{LICENSE\_gradu3}. \TeX-dokumentin
+tarkoitus on havainnollistaa lähdeviitteiden käyttöä, minkä vuoksi dokumentti
+sisältää täysin mielivaltaista tekstiä ilman todellista pohjaa. Osa käytetyistä
+lähdeviitteistä voi olla täysin kuvitteellisia esimerkkejä, joiden ainoa tarkoitus
+on demonstroida \texttt{testi.bib}-tiedoston toimintaa.
+
+\chapter{\TeX ja lähdeviittaukset}
+
+Turingin historialliset tuotokset ovat viitteiden unelmaa \parencite{Turing1950}.
+Tutkimuksessaan \textcite{CBH1991} tekivät ajatukset muille näkyviksi, jolloin
+ohjelmoinnin aloittelijat hyötyivät äärimmäisestä oppisopimuskoulutusmenetelmästä
+\parencite{VPL2011}. Muita viitteiden esimerkkejä on UNIX-ympäristöjen jaettua aikaa
+käsittelevä tutkimus \textcite{RT1974}.
+
+Kirjassaan \textcite{Brookes2023} kuvailee viitteidenhallinnan olevan alkuun
+yksinkertaista, mutta myöhemmin osoittautua monimutkaiseksi kokonaisuudeksi.
+
+Pro Gradu -työssä \textcite{Meikäläinen2000-MyExam} toteutetut esimerkit
+ja \textcite{Meikäläinen2000-Master} geneerisessä mallitutkimuksessa
+viitteidenhallinta onnistuu tämän dokumentin tavoin.
+
+Internetissä jaettu spesifikaatio \textcite{Initiative2025} määrittelee IT-alan
+standardit konttiympäristöjen levykuvien rakenteelle.
+
+Projektin hallinnassa ylivoimaista on kaikki, kuten lähdeviite-esimerkissä
+\textcite{Ltd2025} todetaan.
+
+\chapter{Johtopäätökset}
+
+Laadukasta koodia oppii oppivainen, kuten \textcite{Martin2008} määrittelee
+kirjassaan.
+
+\chapter{Yhteenveto}
+
+Viitteidenhallinta Refmanager-sovelluksella on suhteellisen helppoa.
+
+\printbibliography
+
+\end{document}

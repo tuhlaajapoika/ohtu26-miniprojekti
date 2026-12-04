@@ -23,13 +23,24 @@ _SPECIAL_CHARACTERS = {
 
 
 @staticmethod
-def check_capitalisation(field_str: str) -> str:
+def check_capitalisation(field_str: str, in_math: bool = False) -> str:
     """Wrap runs of capital letters in braces."""
-    return re.sub(
+    # Match 2+ uppercase letters (including Å, Ä, Ö) unless adjacent to a letter,
+    # an existing brace or a backslash; this avoids changing words and LaTeX.
+    field_str = re.sub(
         r"(?<![A-Za-zÅÄÖ\\{])([A-ZÅÄÖ]{2,})(?![A-Za-zÅÄÖ}])",
         r"{\1}",
         field_str,
     )
+    if in_math:
+        # In math, also protect a single uppercase letter not attached to a word,
+        # LaTeX command or existing brace.
+        field_str = re.sub(
+            r"(?<![A-Za-z\\{])([A-ZÅÄÖ])(?![A-Za-z}])",
+            r"{\1}",
+            field_str,
+        )
+    return field_str
 
 
 @staticmethod
@@ -67,7 +78,14 @@ def format_bibtex_field(field_str: str) -> str:
     start = 0
     for match in _LATEX_MATH_OR_URL.finditer(field_str):
         result.append(_format_plain_text(field_str[start : match.start()]))
-        result.append(match.group())
+        delimiter = match.group(1)
+        if delimiter is None:
+            result.append(match.group())
+        else:
+            math = match.group()[len(delimiter) : -len(delimiter)]
+            result.append(
+                delimiter + check_capitalisation(math, in_math=True) + delimiter
+            )
         start = match.end()
     result.append(_format_plain_text(field_str[start:]))
     return "".join(result)
@@ -75,11 +93,16 @@ def format_bibtex_field(field_str: str) -> str:
 
 @staticmethod
 def _format_plain_text(field_str: str) -> str:
+    # Match LaTeX special characters unless already escaped with a backslash.
+    # See BibTex documentation.
     field_str = re.sub(
         r"(?<!\\)([#\$%&_~^])",
         lambda match: _SPECIAL_CHARACTERS[match.group()],
         field_str,
     )
+    # Match a backslash not followed by a character used to start a LaTeX command
+    # or escape; replace it so plain-text backslashes remain literal.
+    # See BibTex documentation.
     field_str = re.sub(
         r"""\\(?![A-Za-z#\$%&_{}~^\\'"`=.])""",
         lambda _: r"\textbackslash{}",

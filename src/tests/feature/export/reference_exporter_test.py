@@ -97,7 +97,7 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         self.assertEqual(entry.fields_dict["pages"].value, r"10\_20")
 
     def test_preserves_latex_math_and_url_values(self):
-        reference = make_fake_ref(
+        ref_one = make_fake_ref(
             ref_id=uuid7(),
             ref_type=Website.ref_type_label,
             title=r"The {\TeX}book and $O(n)$",
@@ -106,15 +106,36 @@ class TestBibtexReferenceExporter(unittest.TestCase):
             url="https://example.org/a_b?x=5&y=6",
         )
 
-        entry = self.exporter.to_entry(reference)
+        ref_two = make_fake_ref(
+            ref_id=uuid7(),
+            ref_type=Website.ref_type_label,
+            title=r"Improved Bounds for the $O(n \log n)$ Case",
+            author="Jyrki Taavitsainen",
+            year=1980,
+            url="https://example.com/",
+        )
+
+        # title = {Improved Bounds for the ${O}(n \log n)$ Case}
+        # title = {The $20^{th}$ Annual Meeting of {BibTeX} Users}
+
+        entry_one = self.exporter.to_entry(ref_one)
+        entry_two = self.exporter.to_entry(ref_two)
 
         self.assertEqual(
-            entry.fields_dict["title"].value,
-            r"The {\TeX}book and $O(n)$",
+            entry_one.fields_dict["title"].value,
+            r"The {\TeX}book and ${O}(n)$",
         )
         self.assertEqual(
-            entry.fields_dict["howpublished"].value,
+            entry_one.fields_dict["howpublished"].value,
             r"\url{https://example.org/a_b?x=5&y=6}",
+        )
+        self.assertEqual(
+            entry_two.fields_dict["title"].value,
+            r"Improved Bounds for the ${O}(n \log n)$ Case",
+        )
+        self.assertEqual(
+            entry_two.fields_dict["howpublished"].value,
+            r"\url{https://example.com/}",
         )
 
     def test_wraps_capital_runs_and_escapes_specials(self):
@@ -223,12 +244,14 @@ class TestBibtexReferenceExporter(unittest.TestCase):
                 ref_type=Article.ref_type_label,
                 author="Alpha Example",
                 year=2025,
+                title="Alpha: The Study",
             ),
             make_fake_ref(
                 ref_id=second_id,
                 ref_type=Article.ref_type_label,
                 author="Bravo Example",
                 year=2025,
+                title="Bravo / A Study",
             ),
         ]
         destination = StringIO()
@@ -238,11 +261,11 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         library = entrypoint.parse_string(destination.getvalue())
         self.assertEqual(
             [entry.key for entry in library.entries],
-            ["Example2025-001111", "Example2025-002222"],
+            ["Example2025-AlphaT", "Example2025-BravoA"],
         )
 
-    def test_reports_citation_key_collision(self):
-        """Test BibTex citation key collision reporting when ID suffixes match"""
+    def test_reports_citation_key_collision_when_title_suffixes_match(self):
+        """Test reporting when title suffixes cannot resolve duplicate keys."""
         first_id = UUID("11110000-0000-0000-0000-000000001111")
         second_id = UUID("11112222-0000-0000-0000-000000001111")
         references = [
@@ -262,6 +285,6 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         destination = StringIO()
         with self.assertRaisesRegex(
             ValueError,
-            "BibTeX citation keys collision happened with reference ID suffixes",
+            "BibTeX citation keys still collide after adding title suffixes",
         ):
             self.exporter.export(references, destination)
