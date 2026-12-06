@@ -102,8 +102,7 @@ def _when_editing_specific_tag(
         return
 
     io.write(f"Muokkaat tagia '{target}'")
-    
-    new_value = _check_cancel(_ask(io, "Muokkaa tagia tai paina Enter säilyttääksesi nykyisen. [0] peruuta: ")).strip()
+    new_value = _check_cancel(_ask(io, "Muokkaa tagia, Enter säilyttää nykyisen, [0] peruuta: ")).strip()
     if not new_value:
         io.write("Ei muutoksia.")
         return
@@ -269,4 +268,3 @@ def _prompt_tags(io, current_tags):
     if not tag_query:
         return current_tags or ""
     return normalize_tags(tag_query)
-    

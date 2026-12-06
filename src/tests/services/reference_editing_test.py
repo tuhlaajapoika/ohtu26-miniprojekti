@@ -314,16 +314,16 @@ class TestEditReferenceRequirements(unittest.TestCase):
         self.assertEqual(repo.saved[0].tags, "python,sqlite")
 
     def test_select_reference_type_prints_selected_option_with_name(self):
-        io = StubIO(["2"])
+        io = StubIO(["2", "Teos", "Tekijä", "", "2020", "", ""])
         runner = ReferenceRunner(FakeRepository([]), io)
 
         with patch(
             "refmanager.services.reference_runner.REFERENCE_TYPES",
             {"article": "Artikkeli", "book": "Kirja"},
         ):
-            selected = runner._select_reference_type()
+            reference = runner.create_reference(tags=[])
 
-        self.assertEqual(selected, "Kirja")
+        self.assertEqual(reference.ref_type, "Kirja")
         self.assertIn("Valittu: [2] 'Kirja'", io.outputs)
 
     def test_delete_retries_on_empty_or_invalid_input_until_confirmed(self):
@@ -352,13 +352,17 @@ class TestEditReferenceRequirements(unittest.TestCase):
         self.assertEqual(len(repo.find_all()), 1)
         self.assertIn("Poistaminen peruutettu.", io.outputs)
 
+
+class TestEditReferenceTags(unittest.TestCase):
     def test_edit_specific_tag_directly_when_single_match_exists(self):
         first = replace(
             make_fake_ref(ref_id="1", author="JYU", year=2010, title="Konferenssi"),
             tags="jyu,konferenssi",
         )
         second = replace(
-            make_fake_ref(ref_id="2", author="Kimmo Järvi", year=2020, title="Koodauskirja"),
+            make_fake_ref(
+                ref_id="2", author="Kimmo Järvi", year=2020, title="Koodauskirja"
+            ),
             tags="koodaus,coding",
         )
         repo = FakeRepository([first, second])
@@ -451,11 +455,18 @@ class TestEditReferenceRequirements(unittest.TestCase):
             id_first = uuid.UUID("01950000-0000-7000-8000-000000000021")
             id_second = uuid.UUID("01950000-0000-7000-8000-000000000022")
             first = replace(
-                make_fake_ref(ref_id=id_first, author="JYU", year=2010, title="Konferenssi"),
+                make_fake_ref(
+                    ref_id=id_first, author="JYU", year=2010, title="Konferenssi"
+                ),
                 tags="jyu,konferenssi",
             )
             second = replace(
-                make_fake_ref(ref_id=id_second, author="Kimmo Järvi", year=2020, title="Koodauskirja"),
+                make_fake_ref(
+                    ref_id=id_second,
+                    author="Kimmo Järvi",
+                    year=2020,
+                    title="Koodauskirja",
+                ),
                 tags="koodaus,coding",
             )
 
@@ -551,4 +562,3 @@ class TestEditReferenceRequirements(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-    

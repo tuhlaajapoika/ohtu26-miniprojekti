@@ -251,4 +251,3 @@ class ReferenceRunner:
             if choice == "2":
                 return AUTHOR_TYPE_ORGANIZATION
             self.io.write("Virheellinen valinta.")
-            
