@@ -76,7 +76,7 @@ class ReferenceRunner:
             case "delete":
                 self.delete_reference()
             case "edit":
-                edit_reference(self.repository, self.io, EXTRA_FIELDS)
+                edit_reference(self.repository, self.io, EXTRA_FIELDS, tags=tags)
             case "list":
                 list_references(
                     self.repository,
@@ -128,7 +128,6 @@ class ReferenceRunner:
         self.io.write(f"Viitteet viety tiedostoon {_path} ({_count} kpl).")
 
     def _select_reference_to_delete(self):
-
         references = self.repository.find_all()
 
         if not references:
@@ -162,19 +161,21 @@ class ReferenceRunner:
         )
         self.io.write(format_reference_dto(reference))
 
-        choice = self._ask("Poistetaanko viite [k/e]: ")
+        while True:
+            choice = self._ask("Poistetaanko viite [k/e]: ").strip().lower()
 
-        match choice.lower():
-            case "k" | "y":
-                self.repository.delete(reference.ref_id)
-                self.io.write("Viite poistettu.")
-            case "e" | "n":
-                self.io.write("Poistaminen peruutettu.")
-            case _:
-                self.io.write("Virheellinen valinta.")
+            match choice:
+                case "k" | "y":
+                    self.repository.delete(reference.ref_id)
+                    self.io.write("Viite poistettu.")
+                    return
+                case "e" | "n":
+                    self.io.write("Poistaminen peruutettu.")
+                    return
+                case _:
+                    self.io.write("Virheellinen valinta. Valitse 'k' tai 'e'.")
 
     def _select_reference_type(self):
-        # Iterate REFERENCE_TYPES
         _ref_options = {
             str(number): reference_type
             for number, reference_type in enumerate(REFERENCE_TYPES.values(), start=1)
@@ -183,16 +184,18 @@ class ReferenceRunner:
         while True:
             self.io.write("Valitse lähdetyyppi:")
             self.io.write("[0] Lopeta")
-            for option in _ref_options:
-                self.io.write(f"[{option}] {_ref_options.get(option)}")
+            for option, ref_type in _ref_options.items():
+                self.io.write(f"[{option}] {ref_type}")
 
-            choice = self._ask(f"Valinta [0-{len(_ref_options.keys())}]: ")
+            choice = self._ask(f"Valinta [0-{len(_ref_options)}]: ")
 
             if choice == "0":
                 raise UserQuitException("Quitting the program.")
 
             if choice in _ref_options:
-                return _ref_options[choice]
+                selected_type = _ref_options[choice]
+                self.io.write(f"Valittu: [{choice}] '{selected_type}'")
+                return selected_type
 
             self.io.write(f"Virheellinen valinta.{os.linesep}")
 
@@ -224,7 +227,7 @@ class ReferenceRunner:
             "proceedings": "",
             "institution": "",
             "thesis_type": "",
-            "doi": ",",
+            "doi": "",
         }
 
         for field, prompt in EXTRA_FIELDS.get(ref_type, []):
@@ -248,3 +251,4 @@ class ReferenceRunner:
             if choice == "2":
                 return AUTHOR_TYPE_ORGANIZATION
             self.io.write("Virheellinen valinta.")
+            

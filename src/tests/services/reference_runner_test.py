@@ -82,13 +82,17 @@ class TestDeleteReference(unittest.TestCase):
     def test_incalid_confirmation_does_not_delete_reference(self):
         reference = make_fake_ref(uuid.uuid7())
         repository = FakeRepository([reference])
-        io = FakeIO(["1", "x"])
+        io = FakeIO(["1", "x", "e"])
         runner = ReferenceRunner(repository, io)
 
         runner.delete_reference()
 
         self.assertEqual(repository.delete_ids, [])
-        self.assertIn("Virheellinen valinta.", io.outputs)
+        self.assertEqual(repository.references, [reference])
+        self.assertTrue(
+            any("Virheellinen valinta." in output for output in io.outputs)
+        )
+        self.assertIn("Poistaminen peruutettu.", io.outputs)
 
 
 class TestListCommand(unittest.TestCase):

@@ -27,6 +27,7 @@ def main() -> None:
         "-t",
         "--tag",
         nargs="+",
+        metavar="",
         help="Specify one or more tags",
     )
 
@@ -49,11 +50,20 @@ def main() -> None:
     )
 
     # Edit -------------------------------------------------------------------
-    cmdparser.add_parser(
+    edit_parser = cmdparser.add_parser(
         "edit",
         help="Edit a reference",
-        description="Edit a selected reference",
-        parents=[tag_parser],
+        description="Edit a selected reference or tag",
+        formatter_class=lambda prog: argparse.HelpFormatter(
+            prog, max_help_position=35, width=120
+        ),
+    )
+    edit_parser.add_argument(
+        "-t",
+        "--tag",
+        nargs="+",
+        metavar="TAG",
+        help="Specify a tag to be updated",
     )
 
     # List ---------------------------------------------------------------------
