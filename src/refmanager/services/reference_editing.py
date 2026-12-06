@@ -102,7 +102,7 @@ def _when_editing_specific_tag(
         return
 
     io.write(f"Muokkaat tagia '{target}'")
-    new_value = _check_cancel(_ask(io, "Muokkaa tagia, Enter säilyttää nykyisen, [0] peruuta: ")).strip()
+    new_value = _check_cancel(_ask(io, "Muokkaa tagia. Enter säilyttää, [0] peruuttaa: ")).strip()
     if not new_value:
         io.write("Ei muutoksia.")
         return
