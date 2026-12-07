@@ -15,6 +15,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         prog="refmanager",
         description="Manage academic references with ease",
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80),
     )
 
     cmdparser = parser.add_subparsers(
@@ -27,7 +28,6 @@ def main() -> None:
         "-t",
         "--tag",
         nargs="+",
-        metavar="",
         help="Specify one or more tags",
     )
 
@@ -39,6 +39,7 @@ def main() -> None:
             "Create new references interactively by filling required and optional fields"
         ),
         parents=[tag_parser],
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80),
     )
 
     # DOI ----------------------------------------------------------------------
@@ -46,6 +47,7 @@ def main() -> None:
         "doi",
         help="Create a reference using a DOI",
         description="Fetch reference metadata from Crossref using a DOI",
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80),
     )
     # Delete -------------------------------------------------------------------
     cmdparser.add_parser(
@@ -53,6 +55,7 @@ def main() -> None:
         help="Delete an existing reference",
         description=("Select and delete one or more references"),
         parents=[tag_parser],
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80),
     )
 
     # Edit -------------------------------------------------------------------
@@ -60,15 +63,12 @@ def main() -> None:
         "edit",
         help="Edit a reference",
         description="Edit a selected reference or tag",
-        formatter_class=lambda prog: argparse.HelpFormatter(
-            prog, max_help_position=35, width=120
-        ),
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80),
     )
     edit_parser.add_argument(
         "-t",
         "--tag",
         nargs="+",
-        metavar="TAG",
         help="Specify a tag to be updated",
     )
 
@@ -78,6 +78,7 @@ def main() -> None:
         help="List all references",
         description="List all saved references in human readable format",
         parents=[tag_parser],
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80),
     )
     list_parser.add_argument(
         "-a",
@@ -108,6 +109,7 @@ def main() -> None:
         help="Export references to BibTex format",
         description="Export references to a .bib file in BibTex format",
         parents=[tag_parser],
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80),
     )
     export_parser.add_argument(
         "-o",
@@ -150,6 +152,9 @@ def main() -> None:
         console_io.write(f"{message}")
         sys.exit(0)
     except RuntimeError as e:
+        console_io.write(f"ERROR: {e}")
+        sys.exit(1)
+    except ValueError as e:
         console_io.write(f"ERROR: {e}")
         sys.exit(1)
     except OSError as e:
