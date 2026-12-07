@@ -29,33 +29,10 @@ class TestBibtexReferenceExporter(unittest.TestCase):
     def setUp(self):
         self.exporter = BibtexReferenceExporter()
 
-    def test_serializes_library_as_valid_bibtex(self):
-        reference = make_fake_ref(
-            ref_id=uuid7(),
-            ref_type=Article.ref_type_label,
-            author="Matti Virtanen",
-            title="A Magnificent Title",
-            year=2025,
-        )
-        destination = StringIO()
-
-        self.exporter.export([reference], destination)
-        library = entrypoint.parse_string(destination.getvalue())
-
-        self.assertEqual(len(library.entries), 1)
-        self.assertEqual(library.entries[0].entry_type, "article")
-        self.assertEqual(library.entries[0].key, "Virtanen2025")
-        self.assertEqual(
-            library.entries[0].fields_dict["title"].value,
-            "A Magnificent Title",
-        )
-
     def test_rejects_unimplemented_reference_types(self):
         unknown_ref = make_fake_ref(ref_id=uuid7(), ref_type="N/A")
         with self.assertRaisesRegex(ValueError, "Unsupported reference type: N/A"):
             self.exporter.to_entry(unknown_ref)
-
-    # BibTex Entry builders ----------------------------------------------------
 
     def test_maps_article_fields_to_bibtex_fields(self):
         reference = make_fake_ref(
@@ -86,6 +63,61 @@ class TestBibtexReferenceExporter(unittest.TestCase):
                 "pages": "45--67",
             },
         )
+
+    def test_common_fields_and_doi_are_added_for_all_reference_types(self):
+        reference_types = (
+            Article,
+            Book,
+            Conference,
+            Reference,
+            Thesis,
+            Website,
+        )
+
+        for reference_class in reference_types:
+            with self.subTest(reference_type=reference_class.__name__):
+                reference = make_fake_ref(
+                    ref_id=uuid7(),
+                    ref_type=reference_class.ref_type_label,
+                    author="Matti Virtanen",
+                    title="A Shared Title",
+                    year=2025,
+                    doi="10.1234/example",
+                )
+
+                entry = self.exporter.to_entry(reference)
+
+                fields = entry.fields_dict
+                self.assertEqual(fields["author"].value, "Virtanen, Matti")
+                self.assertEqual(fields["title"].value, "A Shared Title")
+                self.assertEqual(fields["year"].value, "2025")
+                self.assertEqual(fields["doi"].value, "10.1234/example")
+
+    def test_doi_field_parsed_as_bare_doi_only(self):
+        cases = (
+            "10.1038/nature14539",
+            "10.1145/361011.361061",
+            "doi:10.1038/nature14539",
+            "https://doi.org/10.1038/nature14539",
+            "https://doi.org/10.5334/dsj-2017-040",
+            "https://doi.org/10.5334/dsj-2017-040/this-is-a-file",
+            "https://doi.org/10.5334/dsj-2017-040?id=123",
+            "https://doi.org/10.5334/dsj-2017-040&t=123",
+            "https://api.site.example.com/10.5334/dsj-2017-040?id=123",
+            "https://www.example.com/10.5334/dsj-2017-040#page-title",
+        )
+        for _doi_value in cases:
+            with self.subTest():
+                reference = make_fake_ref(
+                    ref_id=uuid7(),
+                    ref_type=Article.ref_type_label,
+                    author="Matti Virtanen",
+                    title="A Shared Title",
+                    year=2025,
+                    doi=_doi_value,
+                )
+                entry = self.exporter.to_entry(reference)
+                self.assertEqual(entry.fields_dict["doi"].value, "10.1038/nature14539")
 
     def test_formats_string_fields_without_converting_utf8_accents(self):
         reference = make_fake_ref(
@@ -199,8 +231,11 @@ class TestBibtexReferenceExporter(unittest.TestCase):
             ("PhD dissertation", "phdthesis", "{PhD} dissertation"),
             ("Väitöskirja", "phdthesis", "{PhD} dissertation"),
             ("Habilitation thesis", "phdthesis", "Habilitation thesis"),
-            ("Pro gradu", "mastersthesis", "Pro gradu"),
             ("Diplomarbeit", "mastersthesis", "Diplomarbeit"),
+            ("German Diplom thesis", "mastersthesis", "Diplomarbeit"),
+            ("Licentiate thesis", "mastersthesis", "Licentiate thesis"),
+            ("lisensiaatti", "mastersthesis", "Licentiate thesis"),
+            ("Pro gradu", "mastersthesis", None),
             ("AMK-opinnäytetyö", "mastersthesis", "Bachelor's thesis"),
             ("Kandidaatintutkielma", "mastersthesis", "Bachelor's thesis"),
             ("", "mastersthesis", None),

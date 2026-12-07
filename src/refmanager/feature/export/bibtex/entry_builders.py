@@ -24,13 +24,12 @@ _PHD_THESIS_PATTERN = re.compile(
 _BACHELOR_THESIS_PATTERN = re.compile(
     r"bachelor|kand|ammattikorkeakoul|(?<!\w)amk(?!\w)", re.IGNORECASE
 )
-_MASTERS_THESIS_PATTERN = re.compile(
-    r"master|maister|gradu|diplom|licen[ct]iat|lisensiaat", re.IGNORECASE
-)
+_DIPLOM_THESIS_PATTERN = re.compile(r"diplom", re.IGNORECASE)
+_LICENTIATE_THESIS_PATTERN = re.compile(r"licen[ct]iat|lisensiaat", re.IGNORECASE)
 
 
 class EntryTypeValueError(ValueError):
-    """Inappropriate entry_type parameter value for BibTex Entry object"""
+    """Inappropriate entry_type parameter value for BibTex Entry object."""
 
     def __init__(self, bibtex_type: str, reference_type: str) -> None:
         self.bibtex_type = bibtex_type
@@ -46,6 +45,27 @@ def _field(name: str, value: str) -> Field:
 
 
 @staticmethod
+def _common_fields(reference: ReferenceDTO) -> list[Field]:
+    """Create common fields for the entry. Fields used by every reference type."""
+    fields = [
+        _field("author", format_author_field(reference.author, reference.author_type)),
+        _field("title", reference.title),
+        _field("year", format_year_field(str(reference.year))),
+    ]
+    if reference.doi:
+        # Match bare doi only (regex named group), ignoring url or prefixed format
+        _matched_bare_doi = re.compile(
+            "^(?:(?:https?://.*\\.[a-z]+)/|doi:)?(?P<bare_doi>10\\.[0-9]+/[^?&#]+)",
+            re.IGNORECASE,
+        ).match(reference.doi)
+        if _matched_bare_doi:
+            fields.append(
+                _field("doi", _matched_bare_doi.group("bare_doi")),
+            )
+    return fields
+
+
+@staticmethod
 def build_article_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     """Convert an article reference into a BibTeX entry."""
     if reference.ref_type != Article.ref_type_label:
@@ -53,12 +73,8 @@ def build_article_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
 
     _journal_bib_field = reference.journal
 
-    fields = [
-        _field("author", format_author_field(reference.author, reference.author_type)),
-        _field("title", reference.title),
-        _field("journal", _journal_bib_field),
-        _field("year", format_year_field(str(reference.year))),
-    ]
+    fields = _common_fields(reference)
+    fields.append(_field("journal", _journal_bib_field))
     optional_fields = (
         ("volume", reference.volume),
         ("number", reference.issue),  # BibTex uses number instead of issue
@@ -82,12 +98,8 @@ def build_book_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
 
     _publisher_bib_field = reference.publisher
 
-    fields = [
-        _field("author", format_author_field(reference.author, reference.author_type)),
-        _field("title", reference.title),
-        _field("publisher", _publisher_bib_field),
-        _field("year", format_year_field(str(reference.year))),
-    ]
+    fields = _common_fields(reference)
+    fields.append(_field("publisher", _publisher_bib_field))
     # optional fields in bibtex:
     #    series
     #    address
@@ -109,12 +121,8 @@ def build_conference_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     # BibTex uses booktitle instead of proceedings or journal.
     _booktitle_bib_field = reference.proceedings
 
-    fields = [
-        _field("author", format_author_field(reference.author, reference.author_type)),
-        _field("title", reference.title),
-        _field("booktitle", _booktitle_bib_field),
-        _field("year", format_year_field(str(reference.year))),
-    ]
+    fields = _common_fields(reference)
+    fields.append(_field("booktitle", _booktitle_bib_field))
     # optional fields in bibtex:
     #   volume # or number as a key within a series
     #   series
@@ -149,18 +157,16 @@ def build_thesis_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
         )
     elif _BACHELOR_THESIS_PATTERN.search(thesis_type):
         _type_bib_format = "Bachelor's thesis"
-    elif _MASTERS_THESIS_PATTERN.search(thesis_type):
-        _type_bib_format = thesis_type
+    elif _DIPLOM_THESIS_PATTERN.search(thesis_type):
+        _type_bib_format = "Diplomarbeit"
+    elif _LICENTIATE_THESIS_PATTERN.search(thesis_type):
+        _type_bib_format = "Licentiate thesis"
 
     # BibTex uses school instead of institution
     _school_bib_format = reference.institution
 
-    fields = [
-        _field("author", format_author_field(reference.author, reference.author_type)),
-        _field("title", reference.title),
-        _field("school", _school_bib_format),
-        _field("year", format_year_field(str(reference.year))),
-    ]
+    fields = _common_fields(reference)
+    fields.append(_field("school", _school_bib_format))
     if _type_bib_format:
         fields.append(_field("type", _type_bib_format))
     # optional fields in bibtex:
@@ -183,12 +189,8 @@ def build_website_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     # BibTex does not have "url".
     _howpublished_bib_format = rf"\url{{{reference.url}}}"
 
-    fields = [
-        _field("author", format_author_field(reference.author, reference.author_type)),
-        _field("title", reference.title),
-        _field("howpublished", _howpublished_bib_format),
-        _field("year", format_year_field(str(reference.year))),
-    ]
+    fields = _common_fields(reference)
+    fields.append(_field("howpublished", _howpublished_bib_format))
     if reference.accessed_on:
         fields.append(_field("note", f"Accessed: {reference.accessed_on}"))
     return Entry(
@@ -204,11 +206,7 @@ def build_misc_entry(reference: ReferenceDTO, citation_key: str) -> Entry:
     if reference.ref_type != Reference.ref_type_label:
         raise EntryTypeValueError("@misc", reference.ref_type)
 
-    fields = [
-        _field("author", format_author_field(reference.author, reference.author_type)),
-        _field("title", reference.title),
-        _field("year", format_year_field(str(reference.year))),
-    ]
+    fields = _common_fields(reference)
     return Entry(
         entry_type="misc",
         key=citation_key,

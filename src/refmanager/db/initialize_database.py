@@ -85,6 +85,7 @@ def warm_up_database(connection: Connection) -> int:
             title="Computing Machinery and Intelligence",
             author="Alan M. Turing",
             year=1950,
+            doi="https://doi.org/10.1093/mind/LIX.236.433",
             journal="Mind",
             tags="example,sample",
         ),
@@ -131,6 +132,7 @@ def warm_up_database(connection: Connection) -> int:
             year=2011,
             proceedings="SIGCSE '11: Proceedings of the 42nd SIGCSE technical symposium "
             + "on Computer science education",
+            doi="https://doi.org/10.1145/1953163.1953196",
             tags="example,sample",
         ),
         ReferenceDTO(
