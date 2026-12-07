@@ -8,6 +8,10 @@ releaseNote: |
 
   A DOI import command is included, but still in development.
 
+  ## Installation
+
+  See [README.md](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/tree/v0.2.0b1#ohjelman-julkaisun-asennus)
+
 # # Optional fields:
 #
 # name: string                     # The release name. Default is empty.
