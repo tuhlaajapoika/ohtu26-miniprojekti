@@ -1,5 +1,6 @@
 # The tag number will be created. Required.
 tag: v0.2.0b1
+prerelease: true
 
 # # Optional fields:
 #
