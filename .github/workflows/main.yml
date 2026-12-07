@@ -1,6 +1,6 @@
 name: CI
 
-on: [push, pull_request, workflow_call]
+on: [push, pull_request]
 
 jobs:
   lint:
@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: uv sync
       - name: Run tests and coverage branch measurements
-        run: uv run pytest --cov=src --cov-branch --cov-report=html --cov-report=xml src
+        run: uv run pytest --cov=src --cov-branch --cov-report=xml src
       - name: Coverage report to Codecov
         uses: codecov/codecov-action@v7.1.1
         with:
