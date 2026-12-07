@@ -85,7 +85,7 @@ def warm_up_database(connection: Connection) -> int:
             title="Computing Machinery and Intelligence",
             author="Alan M. Turing",
             year=1950,
-            doi="https://doi.org/10.1093/mind/LIX.236.433",
+            doi="10.1093/mind/LIX.236.433",
             journal="Mind",
             tags="example,sample",
         ),

@@ -1,3 +1,4 @@
+import os
 import uuid
 from collections.abc import Iterable
 from typing import Protocol, TextIO
@@ -67,9 +68,31 @@ class BibtexReferenceExporter(ReferenceExporter):
                 )[:6]
                 ref_id_to_key[ref_id] = f"{citation_key}-{title_prefix}"
 
-        if len(set(ref_id_to_key.values())) != len(ref_id_to_key):
+        references_by_key: dict[str, list[ReferenceDTO]] = {}
+        for reference in _references:
+            citation_key = ref_id_to_key[reference.ref_id]
+            references_by_key.setdefault(citation_key, []).append(reference)
+
+        collisions = {
+            citation_key: references
+            for citation_key, references in references_by_key.items()
+            if len(references) > 1
+        }
+        if collisions:
+            collision_details = f"{os.linesep}".join(
+                f"{citation_key}:{os.linesep}"
+                + f"{os.linesep}".join(
+                    f"{os.linesep}id={str(reference.ref_id)!r}{os.linesep}"
+                    f"title={reference.title!r}{os.linesep}"
+                    f"author={reference.author!r}{os.linesep}"
+                    f"year={reference.year}"
+                    for reference in references
+                )
+                for citation_key, references in collisions.items()
+            )
             raise ValueError(
-                "BibTeX citation keys still collide after adding title suffixes"
+                f"BibTeX citation keys still collide after adding title suffixes.{os.linesep}"
+                f"{collision_details}"
             )
 
         # Create Blocks and export

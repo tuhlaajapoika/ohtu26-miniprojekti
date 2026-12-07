@@ -357,20 +357,30 @@ class TestBibtexReferenceExporter(unittest.TestCase):
                 ref_type=Article.ref_type_label,
                 author="Alpha Example",
                 year=2025,
+                title="Shared first title",
             ),
             make_fake_ref(
                 ref_id=second_id,
                 ref_type=Article.ref_type_label,
                 author="Bravo Example",
                 year=2025,
+                title="Shared second title",
             ),
         ]
         destination = StringIO()
-        with self.assertRaisesRegex(
-            ValueError,
-            "BibTeX citation keys still collide after adding title suffixes",
-        ):
+        with self.assertRaises(ValueError) as raised:
             self.exporter.export(references, destination)
+
+        message = str(raised.exception)
+        self.assertIn(
+            "BibTeX citation keys still collide after adding title suffixes", message
+        )
+        self.assertIn("title='Shared first title'", message)
+        self.assertIn("author='Alpha Example'", message)
+        self.assertIn(str(first_id), message)
+        self.assertIn("title='Shared second title'", message)
+        self.assertIn("author='Bravo Example'", message)
+        self.assertIn(str(second_id), message)
 
 
 class TestMockBibtexReferenceExporter(unittest.TestCase):
