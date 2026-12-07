@@ -14,24 +14,11 @@ on:
       - '**/RELEASE'
 
 jobs:
-  tests:
-    name: lint and test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
-        with:
-          python-version: "3.14"
-      - name: Install dependencies
-        run: uv sync
-      - name: Run lint
-        run: uv run pylint src
-      - name: Run tests
-        run: uv run pytest src
+  ci:
+    uses: ./.github/workflows/main.yml
 
   gh-release:
-    needs: tests
+    needs: ci
     runs-on: ubuntu-latest
     permissions:
       contents: write      # Required to create a GitHub release and tag, as GITHUB_TOKEN is read-only by default.
