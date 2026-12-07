@@ -3,6 +3,7 @@ import shutil
 import tempfile
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 from uuid import uuid7
 
 from app_library import AppLibrary
@@ -17,14 +18,49 @@ from stub_db import StubReferenceDatabase
 from stub_io import StubIO
 
 
+class TestAppWithAppLibrary(unittest.TestCase):
+    def setUp(self):
+        # dict for "number: reference_type"
+        self._ref_options = {
+            str(number): reference_type
+            for number, reference_type in enumerate(REFERENCE_TYPES.values(), start=1)
+        }
+
+    def _ref_option_for(self, reference_type):
+        """Returns number of the reference type"""
+        return next(
+            option
+            for option, type_name in self._ref_options.items()
+            if type_name == reference_type
+        )
+
+    def test_app_library_defers_temp_dir_creation(self):
+        """Test that creating AppLibrary object does not create a temp directory."""
+        with patch("app_library.tempfile.mkdtemp", wraps=tempfile.mkdtemp) as mkdtemp:
+            app = AppLibrary()
+            self.addCleanup(app.close)
+            # Tests: "do not call mkdtemp while library is being constructed"
+            mkdtemp.assert_not_called()
+
+    def test_new_reference_using_app_library(self):
+        """Test new reference using AppLibrary"""
+        app = AppLibrary()
+        self.addCleanup(app.close)
+        app.input(self._ref_option_for("Kirja"))
+        app.input("Clean Code")
+        app.input("Robert C. Martin")
+        app.input("")  # author_type person
+        app.input("2008")
+        app.input("Prentice hall")
+        app.run_command(command="new")
+        self.assertTrue(app.outputs()[-1].startswith("Viite lisätty (ID: "))
+
+
 class TestApp(unittest.TestCase):
     def setUp(self):
-        # For tests using AppLibrary
         self._temp_dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self._temp_dir)
         self._db_file = os.path.join(self._temp_dir, DATABASE_FILE_TESTS)
-
-        # For tests using StubDB
         self._repository = StubReferenceDatabase()
         self.addCleanup(self._repository.close)
         self._io = StubIO()
@@ -51,20 +87,6 @@ class TestApp(unittest.TestCase):
             .fetchone()
         )
         self.assertEqual(row["type"], reference_type)
-
-    # Tests using AppLibrary
-    def test_new_reference_using_app_library(self):
-        """Test new reference using AppLibrary"""
-        app = AppLibrary(self._db_file)
-        self.addCleanup(app.close)
-        app.input(self._ref_option_for("Kirja"))
-        app.input("Clean Code")
-        app.input("Robert C. Martin")
-        app.input("")  # author_type person
-        app.input("2008")
-        app.input("Prentice hall")
-        app.run_application("new")
-        self.assertTrue(app.outputs()[-1].startswith("Viite lisätty (ID: "))
 
     # Tests using StubDB
     def test_running_command_new_adds_book_reference(self):
@@ -181,42 +203,41 @@ class TestApp(unittest.TestCase):
         )
 
     def test_export_command_exports_references_matching_to_tags(self):
-        repository = SqliteReferenceRepository(self._db_file, warm_up=False)
-        self.addCleanup(repository.close)
-        repository.save(
-            ReferenceDTO(
-                ref_id=uuid7(),
-                ref_type=Article.ref_type_label,
-                title="A matching article",
-                author="Alpha Example",
-                year=2025,
-                tags="export",
+        with SqliteReferenceRepository(self._db_file, warm_up=False) as repository:
+            repository.save(
+                ReferenceDTO(
+                    ref_id=uuid7(),
+                    ref_type=Article.ref_type_label,
+                    title="A matching article",
+                    author="Alpha Example",
+                    year=2025,
+                    tags="export",
+                )
             )
-        )
-        repository.save(
-            ReferenceDTO(
-                ref_id=uuid7(),
-                ref_type=Article.ref_type_label,
-                title="An other article",
-                author="Bravo Example",
-                year=2024,
-                tags="other",
+            repository.save(
+                ReferenceDTO(
+                    ref_id=uuid7(),
+                    ref_type=Article.ref_type_label,
+                    title="An other article",
+                    author="Bravo Example",
+                    year=2024,
+                    tags="other",
+                )
             )
-        )
-        output_path = os.path.join(self._temp_dir, "refences_tag_test.bib")
-        app = App(ref_repository=repository, io=self._io)
+            output_path = os.path.join(self._temp_dir, "refences_tag_test.bib")
+            app = App(ref_repository=repository, io=self._io)
 
-        app.run(command="export", export_path=output_path, tags=["export"])
+            app.run(command="export", export_path=output_path, tags=["export"])
 
-        with open(output_path, encoding="utf-8") as exported_file:
-            bibtex = exported_file.read()
-        self.assertIn("@article", bibtex)
-        self.assertIn("A matching article", bibtex)
-        self.assertNotIn("An other article", bibtex)
-        self.assertIn(
-            f"Viitteet viety tiedostoon {output_path} (1 kpl).",
-            self._io.outputs[-1],
-        )
+            with open(output_path, encoding="utf-8") as exported_file:
+                bibtex = exported_file.read()
+            self.assertIn("@article", bibtex)
+            self.assertIn("A matching article", bibtex)
+            self.assertNotIn("An other article", bibtex)
+            self.assertIn(
+                f"Viitteet viety tiedostoon {output_path} (1 kpl).",
+                self._io.outputs[-1],
+            )
 
     def test_running_command_new_with_invalid_reference_type(self):
         self._io.inputs = [

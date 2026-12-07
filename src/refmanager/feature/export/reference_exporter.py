@@ -78,10 +78,12 @@ class BibtexReferenceExporter(ReferenceExporter):
             for citation_key, references in references_by_key.items()
             if len(references) > 1
         }
+
+        # Output collision details
         if collisions:
             collision_details = f"{os.linesep}".join(
-                f"{citation_key}:{os.linesep}"
-                + f"{os.linesep}".join(
+                f"{citation_key}:{os.linesep}"  # citation key
+                + f"{os.linesep}".join(  # reference details
                     f"{os.linesep}id={str(reference.ref_id)!r}{os.linesep}"
                     f"title={reference.title!r}{os.linesep}"
                     f"author={reference.author!r}{os.linesep}"
