@@ -95,6 +95,64 @@ uv run refmanager export --help
 refmanager export --help
 ```
 
+[Muita muistiinpanoja](/docs/development-notes.md)
+
+## Ohjelman julkaisun asennus
+
+**Python 3.14 tai uudempi tarvitaan.** `uv` on valinnainen: ohjelman voi asentaa myös `pip`:llä suoraan ladatusta tiedostosta ja `pip` hakee tarvittavat riippuvuudet.
+
+Lataa GitHub Releases -osiosta joko `.whl`- tai `.tar.gz`-tiedosto.
+
+### Asennus `uv`:llä
+
+```shell
+# Käyttäen wheel tiedostoa:
+uv tool install ./refmanager-*.whl
+# Tai source distribution -tiedostoa:
+uv tool install ./refmanager-*.tar.gz
+```
+
+Näytä ohjelman toiminnot komennolla `refmanager` tai `refmanager --help`.
+
+### Asennus `pip`:llä
+
+`pip`:llä asennusta varten luo ja aktivoi ensin virtuaaliympäristö. Suorita sitten ladatun tiedoston mukainen asennuskomento:
+
+```shell
+python3.14 -m venv .venv
+source .venv/bin/activate
+# Käyttäen wheel tiedostoa:
+python -m pip install ./refmanager-*.whl
+# Tai source distribution -tiedostoa:
+python -m pip install ./refmanager-*.tar.gz
+```
+
+Näytä ohjelman toiminnot komennolla `refmanager` tai `refmanager --help`.
+
+---
+
+GitHubin tarjoama `Source code` -arkisto on repositorion lähdekoodipaketti, ei sama asia kuin `.tar.gz`-source distribution. Pura arkisto ja siirry kansioon, jossa `pyproject.toml` sijaitsee. Asenna sovellus joko `uv`:llä tai aktivoidussa virtuaaliympäristössä `pip`:llä:
+
+```shell
+uv tool install .
+# Tai virtuaaliympäristössä pip:llä
+python -m pip install .
+```
+
+Näytä ohjelman toiminnot komennolla `refmanager` tai `refmanager --help`.
+
+## Ohjelman poisto
+
+Ohjelman poisto:
+
+```shell
+# uv:llä
+uv tool uninstall refmanager
+
+# pip:llä virtuaaliympäristössä
+python -m pip uninstall refmanager
+```
+
 ## Development
 
 Kloonaa repositorio ja suorita `uv sync`. Ohjelma voidaan suorittaa komentoriviltä:
@@ -104,8 +162,6 @@ uv run refmanager
 # tai venv-ympäristössä
 refmanager
 ```
-
-[Muita muistiinpanoja](/docs/development-notes.md)
 
 ### Definition of Done
 
