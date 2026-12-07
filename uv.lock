@@ -274,11 +274,10 @@ wheels = [
 
 [[package]]
 name = "refmanager"
-version = "0.1.0"
+version = "0.2.0b1"
 source = { editable = "." }
 dependencies = [
     { name = "bibtexparser" },
-    { name = "robotframework" },
 ]
 
 [package.dev-dependencies]
@@ -286,20 +285,19 @@ dev = [
     { name = "pylint" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "robotframework" },
     { name = "ruff" },
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "bibtexparser", specifier = ">=2.1.0" },
-    { name = "robotframework", specifier = ">=7.5.1" },
-]
+requires-dist = [{ name = "bibtexparser", specifier = ">=2.1.0" }]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "pylint", specifier = ">=4.1.4" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
+    { name = "robotframework", specifier = ">=7.5.1" },
     { name = "ruff", specifier = ">=0.17.6" },
 ]
 
