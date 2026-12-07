@@ -89,9 +89,7 @@ class TestDeleteReference(unittest.TestCase):
 
         self.assertEqual(repository.delete_ids, [])
         self.assertEqual(repository.references, [reference])
-        self.assertTrue(
-            any("Virheellinen valinta." in output for output in io.outputs)
-        )
+        self.assertTrue(any("Virheellinen valinta." in output for output in io.outputs))
         self.assertIn("Poistaminen peruutettu.", io.outputs)
 
 

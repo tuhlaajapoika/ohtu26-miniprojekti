@@ -4,6 +4,9 @@ from pathlib import Path
 
 from refmanager.config import DEFAULT_EXPORT_FILE
 from refmanager.exceptions import UserQuitException
+from refmanager.feature.doi.crossref_client import CrossrefClient
+from refmanager.exceptions import DoiServiceError, DoiNotFoundError
+from refmanager.feature.doi.crossref_mapper import crossref_to_dto
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
 from refmanager.models.reference import (
     AUTHOR_TYPE_ORGANIZATION,
@@ -73,6 +76,8 @@ class ReferenceRunner:
                 reference = self.create_reference(tags)
                 ref_id = self.repository.save(reference)
                 self.io.write(f"Viite lisätty (ID: {ref_id})")
+            case "doi":
+                self.create_reference_from_doi()
             case "delete":
                 self.delete_reference()
             case "edit":
@@ -93,6 +98,26 @@ class ReferenceRunner:
         ref_type = self._select_reference_type()
         details = self._collect_reference_details(ref_type, tags)
         return ReferenceDTO(ref_id=uuid.uuid7(), ref_type=ref_type, **details)
+
+    def create_reference_from_doi(self):
+        doi = self._ask("Anna DOI: ").strip()
+
+        try:
+            client = CrossrefClient()
+            metadata = client.fetch(doi)
+            reference = crossref_to_dto(metadata)
+        except (DoiNotFoundError, DoiServiceError, ValueError) as error:
+            self.io.write(str(error))
+            return
+        self.io.write(format_reference_dto(reference))
+
+        choice = self._ask("Tallennetaanko viite [k/e]: ").strip().lower()
+
+        if choice == "k":
+            ref_id = self.repository.save(reference)
+            self.io.write(f"Viite lisätty (ID: {ref_id})")
+        else:
+            self.io.write("Tallennus peruutettu.")
 
     def delete_reference(self):
         reference = self._select_reference_to_delete()

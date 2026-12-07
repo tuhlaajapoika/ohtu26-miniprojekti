@@ -41,6 +41,12 @@ def main() -> None:
         parents=[tag_parser],
     )
 
+    # DOI ----------------------------------------------------------------------
+    cmdparser.add_parser(
+        "doi",
+        help="Create a reference using a DOI",
+        description="Fetch reference metadata from Crossref using a DOI",
+    )
     # Delete -------------------------------------------------------------------
     cmdparser.add_parser(
         "delete",

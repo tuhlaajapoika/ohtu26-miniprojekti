@@ -327,9 +327,7 @@ class TestEditReferenceRequirements(unittest.TestCase):
         self.assertIn("Valittu: [2] 'Kirja'", io.outputs)
 
     def test_delete_retries_on_empty_or_invalid_input_until_confirmed(self):
-        ref = make_fake_ref(
-            ref_id="1", author="Tekijä", year=2020, title="Poistettava"
-        )
+        ref = make_fake_ref(ref_id="1", author="Tekijä", year=2020, title="Poistettava")
         repo = StubRepository([ref])
         io = StubIO(["1", "", "kyllä", "k"])
         runner = ReferenceRunner(repo, io)

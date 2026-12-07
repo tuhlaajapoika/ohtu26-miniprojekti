@@ -102,7 +102,9 @@ def _when_editing_specific_tag(
         return
 
     io.write(f"Muokkaat tagia '{target}'")
-    new_value = _check_cancel(_ask(io, "Muokkaa tagia. Enter säilyttää, [0] peruuttaa: ")).strip()
+    new_value = _check_cancel(
+        _ask(io, "Muokkaa tagia. Enter säilyttää, [0] peruuttaa: ")
+    ).strip()
     if not new_value:
         io.write("Ei muutoksia.")
         return
@@ -223,9 +225,7 @@ def _prompt_extra_fields(io, extra_fields, reference: ReferenceDTO):
         updates[field] = new_value if new_value else current_value
 
     if reference.doi and reference.doi.strip():
-        doi_query = _check_cancel(
-            _ask(io, f"DOI [{reference.doi.strip()}]: ")
-        ).strip()
+        doi_query = _check_cancel(_ask(io, f"DOI [{reference.doi.strip()}]: ")).strip()
         updates["doi"] = doi_query if doi_query else reference.doi
     else:
         updates["doi"] = reference.doi or ""
