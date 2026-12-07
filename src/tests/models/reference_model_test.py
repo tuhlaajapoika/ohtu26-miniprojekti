@@ -20,14 +20,13 @@ class TestReferenceModels(unittest.TestCase):
             (Website, {"url": "", "accessed_on": ""}),
         )
 
-        for reference_class, special_fields in cases:
-            with self.subTest(reference_class=reference_class.__name__):
-                reference = reference_class("Title", "Author", 2024)
+        for _ref_class, _special_fields in cases:
+            reference = _ref_class("Title", "Author", 2024)
 
-                self.assertIsInstance(reference, Reference)
-                self.assertEqual(reference.title, "Title")
-                self.assertEqual(reference.author, "Author")
-                self.assertEqual(reference.year, 2024)
-                self.assertEqual(reference.author_type, "person")
-                for name, value in special_fields.items():
-                    self.assertEqual(getattr(reference, name), value)
+            self.assertIsInstance(reference, Reference)
+            self.assertEqual(reference.title, "Title")
+            self.assertEqual(reference.author, "Author")
+            self.assertEqual(reference.year, 2024)
+            self.assertEqual(reference.author_type, "person")
+            for name, value in _special_fields.items():
+                self.assertEqual(getattr(reference, name), value)

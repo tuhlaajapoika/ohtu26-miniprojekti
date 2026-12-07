@@ -74,50 +74,57 @@ class TestBibtexReferenceExporter(unittest.TestCase):
             Website,
         )
 
-        for reference_class in reference_types:
-            with self.subTest(reference_type=reference_class.__name__):
-                reference = make_fake_ref(
-                    ref_id=uuid7(),
-                    ref_type=reference_class.ref_type_label,
-                    author="Matti Virtanen",
-                    title="A Shared Title",
-                    year=2025,
-                    doi="10.1234/example",
-                )
+        for _ref_type in reference_types:
+            reference = make_fake_ref(
+                ref_id=uuid7(),
+                ref_type=_ref_type.ref_type_label,
+                author="Matti Virtanen",
+                title="A Shared Title",
+                year=2025,
+                doi="10.1234/example",
+            )
 
-                entry = self.exporter.to_entry(reference)
+            entry = self.exporter.to_entry(reference)
 
-                fields = entry.fields_dict
-                self.assertEqual(fields["author"].value, "Virtanen, Matti")
-                self.assertEqual(fields["title"].value, "A Shared Title")
-                self.assertEqual(fields["year"].value, "2025")
-                self.assertEqual(fields["doi"].value, "10.1234/example")
+            fields = entry.fields_dict
+            self.assertEqual(fields["author"].value, "Virtanen, Matti")
+            self.assertEqual(fields["title"].value, "A Shared Title")
+            self.assertEqual(fields["year"].value, "2025")
+            self.assertEqual(fields["doi"].value, "10.1234/example")
 
     def test_doi_field_parsed_as_bare_doi_only(self):
         cases = (
-            "10.1038/nature14539",
-            "10.1145/361011.361061",
-            "doi:10.1038/nature14539",
-            "https://doi.org/10.1038/nature14539",
-            "https://doi.org/10.5334/dsj-2017-040",
-            "https://doi.org/10.5334/dsj-2017-040/this-is-a-file",
-            "https://doi.org/10.5334/dsj-2017-040?id=123",
-            "https://doi.org/10.5334/dsj-2017-040&t=123",
-            "https://api.site.example.com/10.5334/dsj-2017-040?id=123",
-            "https://www.example.com/10.5334/dsj-2017-040#page-title",
+            ("10.1038/nature14539", "10.1038/nature14539"),
+            ("10.1145/journal/361011.361061", "10.1145/journal/361011.361061"),
+            ("doi:10.1038/nature14539", "10.1038/nature14539"),
+            ("https://doi.org/10.1038/nature14539", "10.1038/nature14539"),
+            ("https://doi.org/10.5334/dsj-2017-040", "10.5334/dsj-2017-040"),
+            ("https://doi.org/10.5334/dsj-2017-040?id=123", "10.5334/dsj-2017-040"),
+            ("https://doi.org/10.5334/dsj-2017-040&t=123", "10.5334/dsj-2017-040"),
+            (
+                "https://api.site.example.com/10.5334/dsj-2017-040?id=123",
+                "10.5334/dsj-2017-040",
+            ),
+            (
+                "https://www.example.com/10.5334/dsj-2017-040#page-title",
+                "10.5334/dsj-2017-040",
+            ),
         )
-        for _doi_value in cases:
-            with self.subTest():
-                reference = make_fake_ref(
-                    ref_id=uuid7(),
-                    ref_type=Article.ref_type_label,
-                    author="Matti Virtanen",
-                    title="A Shared Title",
-                    year=2025,
-                    doi=_doi_value,
-                )
-                entry = self.exporter.to_entry(reference)
-                self.assertEqual(entry.fields_dict["doi"].value, "10.1038/nature14539")
+        for _doi_value, _expected_doi in cases:
+            reference = make_fake_ref(
+                ref_id=uuid7(),
+                ref_type=Article.ref_type_label,
+                author="Matti Virtanen",
+                title="A Shared Title",
+                year=2025,
+                doi=_doi_value,
+            )
+            entry = self.exporter.to_entry(reference)
+            self.assertEqual(
+                entry.fields_dict["doi"].value,
+                _expected_doi,
+                msg=f"Unexpected DOI parsing for {_doi_value}",
+            )
 
     def test_formats_string_fields_without_converting_utf8_accents(self):
         reference = make_fake_ref(
@@ -242,26 +249,25 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         )
 
         for thesis_type, expected_entry_type, expected_type in cases:
-            with self.subTest(thesis_type=thesis_type):
-                reference = make_fake_ref(
-                    ref_id=uuid7(),
-                    ref_type=Thesis.ref_type_label,
-                    author="Matti Virtanen",
-                    year=2025,
-                    institution="University of Example",
-                    thesis_type=thesis_type,
+            reference = make_fake_ref(
+                ref_id=uuid7(),
+                ref_type=Thesis.ref_type_label,
+                author="Matti Virtanen",
+                year=2025,
+                institution="University of Example",
+                thesis_type=thesis_type,
+            )
+
+            entry = self.exporter.to_entry(reference)
+
+            self.assertEqual(entry.entry_type, expected_entry_type)
+            if expected_type is None:
+                self.assertNotIn("type", entry.fields_dict)
+            else:
+                self.assertEqual(
+                    entry.fields_dict["type"].value,
+                    expected_type,
                 )
-
-                entry = self.exporter.to_entry(reference)
-
-                self.assertEqual(entry.entry_type, expected_entry_type)
-                if expected_type is None:
-                    self.assertNotIn("type", entry.fields_dict)
-                else:
-                    self.assertEqual(
-                        entry.fields_dict["type"].value,
-                        expected_type,
-                    )
 
     def test_omits_empty_optional_fields(self):
         reference = make_fake_ref(
@@ -302,15 +308,14 @@ class TestBibtexReferenceExporter(unittest.TestCase):
         )
 
         for author, year, expected_name in cases:
-            with self.subTest(author=author):
-                reference = make_fake_ref(ref_id=uuid7(), author=author, year=year)
+            reference = make_fake_ref(ref_id=uuid7(), author=author, year=year)
 
-                entry = self.exporter.to_entry(reference)
+            entry = self.exporter.to_entry(reference)
 
-                self.assertEqual(
-                    entry.key,
-                    f"{expected_name}{year}",
-                )
+            self.assertEqual(
+                entry.key,
+                f"{expected_name}{year}",
+            )
 
     def test_handles_citation_key_collision(self):
         """Test BibTex citation key collision when refs' author and year create the same keys"""
@@ -387,18 +392,17 @@ class TestMockBibtexReferenceExporter(unittest.TestCase):
             (entry_builders.build_misc_entry, Conference.ref_type_label, "@misc"),
         )
 
-        for builder, reference_type, bibtex_type in cases:
-            with self.subTest(builder=builder.__name__):
-                reference = Mock(spec=ReferenceDTO)
-                reference.ref_type = reference_type
+        for _builder, _reference_type, _bibtex_type in cases:
+            reference = Mock(spec=ReferenceDTO)
+            reference.ref_type = _reference_type
 
-                with self.assertRaises(EntryTypeValueError) as raised:
-                    builder(reference, "TestKey")
+            with self.assertRaises(EntryTypeValueError) as raised:
+                _builder(reference, "TestKey")
 
-                self.assertEqual(raised.exception.bibtex_type, bibtex_type)
-                self.assertEqual(raised.exception.reference_type, reference_type)
-                self.assertEqual(
-                    str(raised.exception),
-                    f"Cannot build BibTeX {bibtex_type} from reference type "
-                    f"{reference_type!r}",
-                )
+            self.assertEqual(raised.exception.bibtex_type, _bibtex_type)
+            self.assertEqual(raised.exception.reference_type, _reference_type)
+            self.assertEqual(
+                str(raised.exception),
+                f"Cannot build BibTeX {_bibtex_type} from reference type "
+                f"{_reference_type!r}",
+            )

@@ -32,39 +32,38 @@ class TestIndex(unittest.TestCase):
 
     def test_main_initializes_services_and_runs_selected_command(self):
         for command in ("new", "list", "export"):
-            with self.subTest(command=command):
-                console_io = Mock()
-                repository = MagicMock()
-                repository.__enter__.return_value = repository
-                app = Mock()
+            console_io = Mock()
+            repository = MagicMock()
+            repository.__enter__.return_value = repository
+            app = Mock()
 
-                with (
-                    patch.object(sys, "argv", ["refmanager", command]),
-                    patch("refmanager.index.ConsoleIO", return_value=console_io),
-                    patch(
-                        "refmanager.index.SqliteReferenceRepository",
-                        return_value=repository,
-                    ) as repository_class,
-                    patch("refmanager.index.App", return_value=app) as app_class,
-                ):
-                    index.main()
+            with (
+                patch.object(sys, "argv", ["refmanager", command]),
+                patch("refmanager.index.ConsoleIO", return_value=console_io),
+                patch(
+                    "refmanager.index.SqliteReferenceRepository",
+                    return_value=repository,
+                ) as repository_class,
+                patch("refmanager.index.App", return_value=app) as app_class,
+            ):
+                index.main()
 
-                repository_class.assert_called_once_with(db_file=index.DATABASE_FILE)
-                app_class.assert_called_once_with(
-                    ref_repository=repository,
-                    io=console_io,
-                )
-                app.run.assert_called_once_with(
-                    command=command,
-                    export_path=DEFAULT_EXPORT_FILE,
-                    filters={
-                        "author": None,
-                        "year": None,
-                        "title": None,
-                        "publication": None,
-                    },
-                    tags=None,
-                )
+            repository_class.assert_called_once_with(db_file=index.DATABASE_FILE)
+            app_class.assert_called_once_with(
+                ref_repository=repository,
+                io=console_io,
+            )
+            app.run.assert_called_once_with(
+                command=command,
+                export_path=DEFAULT_EXPORT_FILE,
+                filters={
+                    "author": None,
+                    "year": None,
+                    "title": None,
+                    "publication": None,
+                },
+                tags=None,
+            )
 
     def test_tags_argument_is_a_list(self):
         command = "new"
