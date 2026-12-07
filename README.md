@@ -55,6 +55,7 @@ uv run refmanager list --tag ketterä
 
 ```shell
 uv run refmanager list -a beck -y 1999
+# Viitteet, joissa esiintyy tagi "ketterä", "ohjelmointi" tai molemmat
 uv run refmanager list --tag ketterä ohjelmointi
 ```
 
@@ -67,7 +68,7 @@ Viitteiden vienti tapahtuu antamalla `refmanager`:lle komento `export`.
 Mikäli `venv`-ympäristö ei ole aktivoitu, lisää `uv run` esimerkkien alkuun.
 
 ```shell
-# Vie kaikki viitteet
+# Vie tiedostoon kaikki viitteet
 uv run refmanager export
 
 # tai .venv ympäristössä
@@ -75,14 +76,14 @@ source .venv/bin/activate
 refmanager export
 ```
 
-Viitteitä voidaan rajata `-t, --tag` -vivulla, joka valitsee vietäväksi ainoastaan annetun tunnisteen sisältämät viitteet. Tunnisteita voi antaa useampia.
+Viitteitä voidaan rajata `-t, --tag` -vivulla, joka valitsee vietäväksi ne viitteet, jotka sisältävät annetun tunnisteen. Tunnisteita voi antaa useampia.
 
 ```shell
-# Vie kaikki viitteet, joissa on tunniste: ketterä
+# Vie tiedostoon kaikki viitteet, joissa on tunniste: ketterä
 refmanager export -t ketterä
 refmanager export --tag ketterä
 
-# Vie kaikki viitteet, joissa esiintyy molemmat tunnisteet: sample, introduction
+# Vie tiedostoon kaikki viitteet, joissa esiintyy tunniste "sample", "introduction" tai molemmat.
 refmanager export --tag sample introduction
 ```
 
