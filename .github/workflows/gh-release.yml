@@ -1,0 +1,46 @@
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/RELEASE'
+  pull_request:
+    types: [opened, synchronize]
+    branches:
+      - main
+    paths:
+      - '**/RELEASE'
+
+jobs:
+  gh-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # Required to create a GitHub release and tag, as GITHUB_TOKEN is read-only by default.
+      pull-requests: write # Required to comment the release note on the pull request.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up uv
+        if: github.event_name == 'push'
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.14"
+      - name: Build Python distributions
+        if: github.event_name == 'push'
+        run: uv build --out-dir dist
+      - uses: pipe-cd/actions-gh-release@v2.6.0
+        with:
+          release_file: '**/RELEASE'
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload distributions to GitHub release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(sed -n 's/^tag:[[:space:]]*//p' RELEASE)"
+          if [ -z "$tag" ]; then
+            echo "::error::RELEASE must contain a tag"
+            exit 1
+          fi
+          gh release upload "$tag" dist/*.whl dist/*.tar.gz
