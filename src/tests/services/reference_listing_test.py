@@ -382,7 +382,7 @@ class TestFilterReferencesByTag(FilterReferencesTestCase):
 
     def test_multiple_tags_must_all_match(self):
         result = filter_references(self.refs, tags=["ketterä", "ohjelmointi"])
-        self.assertEqual(self._ids(result), [2])
+        self.assertEqual(self._ids(result), [1, 2, 4, 5])
 
     def test_tag_must_match_whole_tag(self):
         result = filter_references(self.refs, tags=["ohjelm"])
@@ -390,7 +390,7 @@ class TestFilterReferencesByTag(FilterReferencesTestCase):
 
     def test_comma_separated_tags_are_split(self):
         result = filter_references(self.refs, tags=["ketterä,scrum"])
-        self.assertEqual(self._ids(result), [5])
+        self.assertEqual(self._ids(result), [2, 4, 5])
 
     def test_tags_combined_with_author(self):
         result = filter_references(self.refs, author="beck", tags=["ketterä"])

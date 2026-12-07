@@ -58,8 +58,8 @@ def _tag_set(tags_text):
 
 
 def _matches_tags(ref, tags):
-    """Return True if the reference has every tag in the given set."""
-    return tags <= _tag_set(ref.tags)
+    """Return True if the reference has any tag in the given set."""
+    return bool(tags & _tag_set(ref.tags))
 
 
 def filter_references(  # pylint: disable=too-many-arguments
