@@ -1,7 +1,9 @@
 *** Settings ***
-Resource  resources.robot
-Library    OperatingSystem
+Resource         base_library.resource
+Library          OperatingSystem
+
 Test Teardown    Close
+
 
 *** Test Cases ***
 User Can Edit An Added Reference
@@ -18,7 +20,7 @@ User Can Edit An Added Reference
     Input    ${EMPTY}
     Run Command    new
 
-    Input Edit Command
+    Input    edit
     Input    1
     Input    Edited Reference Title
     Input    ${EMPTY}
