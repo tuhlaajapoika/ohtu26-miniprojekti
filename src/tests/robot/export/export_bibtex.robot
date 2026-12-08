@@ -1,6 +1,5 @@
 *** Settings ***
-Documentation    Acceptance tests for BibTeX export.
-...              Verifies exported references receive unique citation keys.
+Documentation    User story acceptance tests for BibTeX export.
 
 # Note: relative path not needed with python-path configuration
 Resource         export_bibtex.resource

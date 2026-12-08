@@ -1,5 +1,5 @@
 *** Settings ***
-Documentation    Resources used by acceptance tests for BibTeX export.
+Documentation    Resources used by user story acceptance tests for BibTeX export.
 
 Resource         base_library.resource
 Library          OperatingSystem
