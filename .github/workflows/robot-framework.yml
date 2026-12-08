@@ -3,7 +3,7 @@ name: Robot Framework
 on:
   workflow_dispatch:
   schedule:
-    - cron: '22 22 * * *'
+    - cron: '6 */6 * * *'
 
 jobs:
   robot-analysis:
