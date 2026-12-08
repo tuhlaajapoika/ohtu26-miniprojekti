@@ -11,6 +11,9 @@ class App:
         self.io = io
         self.runner = ReferenceRunner(ref_repository, io)
 
+    def get_runner(self):
+        return self.runner
+
     def run(
         self,
         command,

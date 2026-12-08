@@ -82,7 +82,7 @@ class ReferenceRunner:
                 self.delete_reference()
             case "edit":
                 if doi_edit:
-                    edit_reference_doi(self.repository, self.io)
+                    edit_reference_doi(self.io)
                 else:
                     edit_reference(self.repository, self.io, EXTRA_FIELDS, tags=tags)
             case "list":

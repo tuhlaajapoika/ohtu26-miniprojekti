@@ -15,11 +15,7 @@ def edit_reference(
     io,
     extra_fields,
     tags: list[str] | None = None,
-    doi_edit=False,
 ):
-    if doi_edit:
-        edit_reference_doi(repository, io)
-        return
 
     if tags is not None:
         _edit_matching_tag(repository, io, tags)
@@ -280,5 +276,5 @@ def _prompt_tags(io, current_tags):
     return normalize_tags(tag_query)
 
 
-def edit_reference_doi(repository, io):
+def edit_reference_doi(io):
     io.write("in process")
