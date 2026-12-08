@@ -1,6 +1,8 @@
 name: Robot Framework
 
 on:
+  push:
+  pull_request:
   workflow_dispatch:
   schedule:
     - cron: '6 */6 * * *'
