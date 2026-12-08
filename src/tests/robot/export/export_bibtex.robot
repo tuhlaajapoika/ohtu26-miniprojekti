@@ -72,3 +72,21 @@ Export Asks User Confirmation Before Overwriting The BibTex File    # robocop: o
     Output Should Contain    Viitteet viety tiedostoon ${export_path} (2 kpl).
     ${bibtex}=    Get File    ${export_path}
     Should Contain    ${bibtex}    author = {{Robot Framework Ltd.}}
+
+Export Writes To The User Provived Path Or Uses The Default    # robocop: off=LEN06
+    [Documentation]    Exports references to a file specified by the user or
+    ...                uses the program's default.
+    Create Book Reference
+    Run Command    export
+    ${default_export_path}=    Get Export Path
+    ${default_bibtex}=    Get File    ${default_export_path}
+    Should Contain    ${default_bibtex}    Tester2026
+    Create Prefilled Book Reference By An Organization
+    Run Command    export    export_path=robot_test_export.bib
+    ${user_export_path}=    Get Export Path    robot_test_export.bib
+    ${user_bibtex}=    Get File    ${user_export_path}
+    Output Should Contain    Viitteet viety tiedostoon ${user_export_path} (2 kpl).
+    Should Contain    ${user_export_path}    robot_test_export.bib
+    Should Contain    ${user_bibtex}    Ltd.2026
+    Should Not Contain    ${default_bibtex}    Ltd.2026
+    Should Not Be Equal    ${default_export_path}    ${user_export_path}

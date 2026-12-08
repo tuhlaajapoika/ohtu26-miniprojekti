@@ -55,6 +55,20 @@ class TestAppWithAppLibrary(unittest.TestCase):
         app.run_command(command="new")
         self.assertTrue(app.outputs()[-1].startswith("Viite lisätty (ID: "))
 
+    def test_export_reference_using_app_library(self):
+        """Test export reference using AppLibrary"""
+        app = AppLibrary()
+        self.addCleanup(app.close)
+        app.input(self._ref_option_for("Kirja"))
+        app.input("Clean Code")
+        app.input("Robert C. Martin")
+        app.input("")  # author_type person
+        app.input("2008")
+        app.input("Prentice hall")
+        app.run_command(command="new")
+        self.assertTrue(app.outputs()[-1].startswith("Viite lisätty (ID: "))
+        app.run_command(command="export -o app_library_references.bib")
+
 
 class TestApp(unittest.TestCase):
     def setUp(self):
