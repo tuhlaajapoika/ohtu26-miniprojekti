@@ -35,13 +35,14 @@ Install required vscode [Python](https://marketplace.visualstudio.com/items?item
 
 Sections assumes everything is run in a virtual environment (or with `uv run` prefix).
 
-Run robot tests with:
+Run robot tests [robotcode](#robotcode) or alternatively with:
 
 ```shell
-robot src/tests/robot
+# -P, --pythonpath    equivalent to robotcode configuration, searches resources
+robot -P src/tests/robot/resources/:src/tests/robot/keywords src/tests/robot
 ```
 
-List robot issues:
+List issues:
 
 ```shell
 robocop check
@@ -55,7 +56,7 @@ robotcode run
 
 # Perform static analysis on the Robot Framework project
 robotcode analyze code
-# unused definitions (or set true in pyproject.toml)
+# Unused definitions (already configured in pyproject.toml)
 robotcode analyze code --collect-unused
 
 # Run tests tagged with "export", see export/__init__.robot
