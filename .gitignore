@@ -245,7 +245,12 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Robot Framework output files
+# Robot Framework
+results/
+.robocop_cache/
+.robotcode_cache/
+# personal settings
+.robot.toml
 log.html
 output.xml
 report.html

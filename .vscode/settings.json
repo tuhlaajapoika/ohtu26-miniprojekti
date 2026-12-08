@@ -9,4 +9,10 @@
     ],
     "python.testing.pytestEnabled": true,
     "python.testing.unittestEnabled": false,
+    "robotcode.robot.pythonPath": [
+        "./",
+        "./libraries",
+        "./src/tests/robot/resources",
+        "./src/tests/robot/keywords",
+    ],
 }

@@ -7,8 +7,6 @@ from refmanager.config import DATABASE_FILE_TESTS
 from refmanager.db.sqlite_reference_repository import SqliteReferenceRepository
 from stub_io import StubIO
 
-_DEFAULT_EXPORT_FILE = "references_test.bib"
-
 
 class AppLibrary:
     """Test class for Robot Framework tests.
@@ -18,6 +16,7 @@ class AppLibrary:
     are removed between test runs.
     """
 
+    _DEFAULT_EXPORT_FILE = "references_test.bib"
     ROBOT_LIBRARY_SCOPE = "TEST"
 
     def __init__(self, _db_file=DATABASE_FILE_TESTS):

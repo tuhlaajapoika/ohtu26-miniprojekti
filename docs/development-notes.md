@@ -27,9 +27,78 @@ pytest --cov=src --cov-branch --cov-report=html src
 # for both html and xml reports, use: --cov-report=html --cov-report=xml
 ```
 
-#### Coverage in VS Code
+Coverage in VS Code
 
 Install required vscode [Python](https://marketplace.visualstudio.com/items?itemName=ms-python.python) extension if not installed. "Testing" icon should be visible in the sidepanel, right click and enable if not. Select "Run Tests with Coverage" and UI should show tests' status and coverage, both in the panel and in opened files.
+
+### Robot Framework
+
+Sections assumes everything is run in a virtual environment (or with `uv run` prefix).
+
+Run robot tests with:
+
+```shell
+robot src/tests/robot
+```
+
+List robot issues:
+
+```shell
+robocop check
+```
+
+#### robotcode
+
+```shell
+# Run all tests (paths in pyproject.toml)
+robotcode run
+
+# Perform static analysis on the Robot Framework project
+robotcode analyze code
+# unused definitions (or set true in pyproject.toml)
+robotcode analyze code --collect-unused
+
+# Run tests tagged with "export", see export/__init__.robot
+robotcode run -i export
+# or single file
+robotcode run src/tests/robot/export/export.robot
+```
+
+#### robotcode – configuration
+
+Show current profile:
+
+```shell
+robotcode profiles show
+```
+
+List config files read used by `robotcode`:
+
+```shell
+robotcode config files
+```
+
+#### robotcode – results
+
+```shell
+# Headline status of the latest run
+robotcode results summary
+
+# Headline status + the list of failing tests with their messages
+robotcode results summary --failed
+
+# Just the failing tests, sorted by who took longest
+robotcode results show --failed --sort elapsed
+
+# Full execution trace of every test that touches "Login"
+robotcode results log --search Login
+
+# Statistics grouped by tag (most failing tag first)
+robotcode results stats --by tag
+
+# What's broken now that wasn't broken before?
+robotcode results diff baseline/output.xml
+```
 
 ### Ruff
 

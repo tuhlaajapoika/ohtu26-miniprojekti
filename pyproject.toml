@@ -24,12 +24,36 @@ dev = [
     "pylint>=4.1.4",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "robotcode[analyze,repl,runner]>=2.8.0",
     "robotframework>=7.5.1",
+    "robotframework-robocop>=9.4.0",
     "ruff>=0.17.6",
 ]
 
 [project.scripts]
 refmanager = "refmanager:main"
+
+[tool.robot]
+paths = ["src/tests/robot"]
+python-path = [
+    "libraries",
+    "resources",
+    "src/tests/robot/resources",
+    "src/tests/robot/keywords",
+]
+output-dir = "results"
+
+# Add custom configs to .robot.toml:
+#[extend-variables]
+#BASE_URL = "http://localhost:8080"
+#BROWSER = "chrome"
+
+[tool.robotcode-analyze]
+load-library-timeout = 30
+
+[tool.robotcode-analyze.code]
+collect-unused = true
+# exit-code-mask = ["warn", "info", "hint"]  # CI fails on errors only
 
 [tool.ruff]
 # same as black, default
