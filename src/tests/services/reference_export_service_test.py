@@ -64,11 +64,11 @@ class TestReferenceExportService(unittest.TestCase):
             pages = {365--375}
         }
 
-        @book{Brookes2023,
-            author = {Brookes, Josh},
-            title = {An Introduction to Reference Management},
-            year = {2023},
-            publisher = {Academic Examples Press}
+        @book{Knuth1984,
+            author = {Knuth, Donald E.},
+            title = {The {\\TeX}book},
+            year = {1984},
+            publisher = {Addison-Wesley}
         }
 
         @mastersthesis{Meikäläinen2000-MyExam,

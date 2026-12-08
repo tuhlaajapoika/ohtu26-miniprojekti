@@ -107,10 +107,10 @@ def warm_up_database(connection: Connection) -> int:
         ReferenceDTO(
             ref_id=uuid7(),
             ref_type=Book.ref_type_label,
-            title="An Introduction to Reference Management",
-            author="Josh Brookes",
-            year=2023,
-            publisher="Academic Examples Press",
+            title="The {\\TeX}book",
+            author="Donald E. Knuth",
+            year=1984,
+            publisher="Addison-Wesley",
             tags="example,introduction",
         ),
         ReferenceDTO(
