@@ -6,6 +6,7 @@ from refmanager.config import DEFAULT_EXPORT_FILE
 from refmanager.exceptions import DoiNotFoundError, DoiServiceError, UserQuitException
 from refmanager.feature.doi.crossref_client import CrossrefClient
 from refmanager.feature.doi.crossref_mapper import crossref_to_dto
+from refmanager.feature.doi.doi_utils import is_valid_doi, normalize_doi
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
 from refmanager.models.reference import (
     AUTHOR_TYPE_ORGANIZATION,
@@ -106,7 +107,13 @@ class ReferenceRunner:
         return ReferenceDTO(ref_id=uuid.uuid7(), ref_type=ref_type, **details)
 
     def create_reference_from_doi(self):
-        doi = self._ask("Anna DOI: ").strip()
+        doi = normalize_doi(self._ask("Anna DOI: "))
+
+        if not is_valid_doi(doi):
+            self.io.write("Virheellinen DOI. DOI on muotoa 10.1234/esimerkki.")
+            return
+        if self._doi_already_saved(doi):
+            return
 
         try:
             client = CrossrefClient()
@@ -114,6 +121,9 @@ class ReferenceRunner:
             reference = crossref_to_dto(metadata)
         except (DoiNotFoundError, DoiServiceError, ValueError) as error:
             self.io.write(str(error))
+            return
+        # Crossref may return the DOI in a different form than the user typed.
+        if self._doi_already_saved(reference.doi):
             return
         self.io.write(format_reference_dto(reference))
 
@@ -124,6 +134,18 @@ class ReferenceRunner:
             self.io.write(f"Viite lisätty (ID: {ref_id})")
         else:
             self.io.write("Tallennus peruutettu.")
+
+    def _doi_already_saved(self, doi) -> bool:
+        """Tell the user and return True if a reference with this DOI exists."""
+        wanted = normalize_doi(doi)
+        if not wanted:
+            return False
+        for existing in self.repository.find_all():
+            if normalize_doi(existing.doi or "") == wanted:
+                self.io.write("Viite tällä DOI:lla on jo tallennettu:")
+                self.io.write(format_reference_dto(existing))
+                return True
+        return False
 
     def delete_reference(self):
         reference = self._select_reference_to_delete()

@@ -3,6 +3,8 @@ import uuid
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import ClassVar
+from unittest.mock import patch
 
 from refmanager.exceptions import UserQuitException
 from refmanager.models.reference import (
@@ -278,3 +280,63 @@ class TestExportOverwrite(unittest.TestCase):
             content = path.read_text(encoding="utf-8")
             self.assertEqual(content, "existing content")
             self.assertNotIn("@article", content)
+
+
+class TestCreateReferenceFromDoi(unittest.TestCase):
+    CLIENT = "refmanager.services.reference_runner.CrossrefClient"
+    METADATA: ClassVar[dict] = {
+        "title": ["Test article"],
+        "author": [{"given": "Ada", "family": "Lovelace"}],
+        "published": {"date-parts": [[1843]]},
+        "DOI": "10.1234/abc",
+        "type": "journal-article",
+        "container-title": ["Test Journal"],
+    }
+
+    def test_invalid_doi_is_rejected_without_fetching(self):
+        io = FakeIO(["ei-doi"])
+        runner = ReferenceRunner(FakeRepository([]), io)
+
+        with patch(self.CLIENT) as client_class:
+            runner.create_reference_from_doi()
+
+        client_class.assert_not_called()
+        self.assertIn("Virheellinen DOI", io.outputs[0])
+
+    def test_already_saved_doi_is_not_fetched_again(self):
+        existing = make_fake_ref(uuid.uuid7(), doi="https://doi.org/10.1234/ABC")
+        repository = FakeRepository([existing])
+        io = FakeIO(["10.1234/abc"])
+        runner = ReferenceRunner(repository, io)
+
+        with patch(self.CLIENT) as client_class:
+            runner.create_reference_from_doi()
+
+        client_class.assert_not_called()
+        self.assertIn("Viite tällä DOI:lla on jo tallennettu:", io.outputs)
+        self.assertEqual(repository.saved, [])
+
+    def test_new_doi_is_fetched_and_saved_after_confirmation(self):
+        repository = FakeRepository([])
+        io = FakeIO(["10.1234/abc", "k"])
+        runner = ReferenceRunner(repository, io)
+
+        with patch(self.CLIENT) as client_class:
+            client_class.return_value.fetch.return_value = self.METADATA
+            runner.create_reference_from_doi()
+
+        self.assertEqual(len(repository.saved), 1)
+        self.assertEqual(repository.saved[0].doi, "10.1234/abc")
+
+    def test_doi_returned_by_crossref_in_other_form_is_checked_too(self):
+        existing = make_fake_ref(uuid.uuid7(), doi="10.1234/abc")
+        repository = FakeRepository([existing])
+        io = FakeIO(["10.1234/abc-alias"])
+        runner = ReferenceRunner(repository, io)
+
+        with patch(self.CLIENT) as client_class:
+            client_class.return_value.fetch.return_value = self.METADATA
+            runner.create_reference_from_doi()
+
+        self.assertEqual(repository.saved, [])
+        self.assertIn("Viite tällä DOI:lla on jo tallennettu:", io.outputs)
