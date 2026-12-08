@@ -23,7 +23,6 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: "3.14"
-          require-checksums: true
       - name: Install dependencies
         run: uv sync
       - name: Run lint
@@ -46,7 +45,6 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: "3.14"
-          require-checksums: true
       - name: Build Python distributions
         if: github.event_name == 'push'
         run: uv build --out-dir dist

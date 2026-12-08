@@ -15,7 +15,6 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: "3.14"
-          require-checksums: true
       - name: Install dependencies
         run: uv sync
       - name: Run robotcode analysis
@@ -32,7 +31,6 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: "3.14"
-          require-checksums: true
       - name: Install dependencies
         run: uv sync
       - name: Run robotcode
