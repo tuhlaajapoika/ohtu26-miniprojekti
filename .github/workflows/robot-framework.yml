@@ -34,6 +34,7 @@ jobs:
       - name: Install dependencies
         run: uv sync
       - name: Run robotcode
+        id: robotest
         env:
           WORK_TOKEN: ${{ secrets.GIT_TOKEN }}
           TZ: Europe/Helsinki
@@ -59,3 +60,9 @@ jobs:
           path: ./results
           name: robot-test-results
           retention-days: 3
+
+      - name: Report test failure
+        if: ${{ always() && steps.robotest.outcome == 'failure' }}
+        run: |
+          echo "::error title=Robot Framework tests failed::See the robot-test-results artifact for details."
+          exit 1
