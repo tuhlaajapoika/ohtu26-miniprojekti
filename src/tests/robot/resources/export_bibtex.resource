@@ -6,27 +6,10 @@ Library          OperatingSystem
 
 
 *** Keywords ***
-Create Articles With Unique Key
-    [Documentation]    Create two references with the same author and year.
-    Create Reference    1    A Robot Framework test article
-    Create Reference    2    The Second Robot Framework test article
-
-Create Reference
-    [Documentation]    Add a reference with a fixed author and year for export tests.
-    [Arguments]    ${type}    ${title}
-    VAR    @{inputs}
-    ...    ${type}
-    ...    ${title}
-    ...    Jaakko Levänen
-    ...    ${EMPTY}
-    ...    2025
-    ...    Test Journal
-    ...    ${EMPTY}
-    ...    ${EMPTY}
-    ...    ${EMPTY}
-    ...    ${EMPTY}
-    ...    ${EMPTY}
-    FOR    ${value}    IN    @{inputs}
-        Input    ${value}
-    END
-    Run Command    new
+Create References With Unique Keys
+    [Documentation]    Create two article references with the same author and
+    ...                year, a separate book and a separate conference references.
+    Create Article Reference    A Robot Framework test article    Pekka Klärck    2006
+    Create Article Reference    The Second Robot Framework test article    Pekka Klärck    2006
+    Create Book Reference    Robot Framework The Book    Janne Härkönen    2008
+    Create Conference Reference    The Robot Framework Conference    Juha Rantanen    2008
