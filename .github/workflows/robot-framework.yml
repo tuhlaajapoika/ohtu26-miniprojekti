@@ -19,7 +19,7 @@ jobs:
         run: uv sync
       - name: Run robotcode analysis
         # CI fails on errors only
-        run: robotcode analyze code --output-format github --exit-code-mask warn,info,hint
+        run: uv run robotcode analyze code --output-format github --exit-code-mask warn,info,hint
         # or gh/codeql: --output-format sarif --output-file robotcode.sarif
 
   robot-tests:
@@ -38,12 +38,12 @@ jobs:
           WORK_TOKEN: ${{ secrets.GIT_TOKEN }}
           TZ: Europe/Helsinki
         run: |
-          if ! robotcode run --outputdir results --exclude skip src/tests/; then
+          if ! uv run robotcode run --outputdir results --exclude skip src/tests/; then
               echo "Robot Framework tests failed. Rerunning failed tests..."
               if [ -f results/output.xml ]; then
-                  robotcode --rerunfailed results/output.xml --outputdir results_rerun src/tests/ || true
+                  uv run robotcode --rerunfailed results/output.xml --outputdir results_rerun src/tests/ || true
                   if [ -f results_rerun/output.xml ]; then
-                      rebot --output results/output.xml --log results/log.html --report results/report.html --merge results/output.xml results_rerun/output.xml
+                      uv run rebot --output results/output.xml --log results/log.html --report results/report.html --merge results/output.xml results_rerun/output.xml
                   else
                       echo "No output.xml file found from rerun. Skipping merge."
                   fi
