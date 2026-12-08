@@ -7,7 +7,8 @@ Library          app_library.AppLibrary
 
 *** Keywords ***
 Input Common Reference Details
-    [Documentation]    Input common details used by all reference types.
+    [Documentation]    Input common details used by all reference types: title,
+    ...                author, author_type and year.
     ...                The arguments are optional and can be left empty.
     [Arguments]    ${title}=A Robot Framework Test Reference
     ...    ${author}=Robot F. Tester
@@ -36,9 +37,9 @@ Create Article Reference
     Input Common Reference Details    ${title}    ${author}    ${year}
     VAR    @{inputs}
     ...    Robot Test Journal    # journal
-    ...    ${EMPTY}    # vol.
-    ...    ${EMPTY}    # issue
-    ...    ${EMPTY}    # pages
+    ...    17    # vol.
+    ...    7    # issue
+    ...    365-375    # pages
     ...    ${doi}
     ...    ${tags}
     FOR    ${value}    IN    @{inputs}
@@ -61,6 +62,24 @@ Create Book Reference
     END
     Run Command    new
 
+Create Prefilled Book Reference By An Organization
+    [Documentation]    Create prefilled book reference with an organization as
+    ...                the author.
+    [Arguments]    ${title}=A Robot Framework Test Reference
+    ...    ${author}=Robot Framework Ltd.
+    ...    ${year}=2026
+    Input    2
+    Input Common Reference Details With Organization As Author
+    ...    ${title}    ${author}    ${year}
+    VAR    @{inputs}
+    ...    Robot Test Publisher    # publisher
+    ...    10.1234/robot/frame56789    # doi
+    ...    robot,framework    # tags
+    FOR    ${value}    IN    @{inputs}
+        Input    ${value}
+    END
+    Run Command    new
+
 Create Conference Reference
     [Documentation]    Add a conference reference with a fixed proceedings field.
     [Arguments]    ${title}    ${author}    ${year}    ${doi}=${EMPTY}    ${tags}=${EMPTY}
@@ -75,7 +94,18 @@ Create Conference Reference
     END
     Run Command    new
 
-# Create Misc Reference
+Create General Reference
+    [Documentation]    Add a general (misc) reference.
+    [Arguments]    ${title}    ${author}    ${year}    ${doi}=${EMPTY}    ${tags}=${EMPTY}
+    Input    4
+    Input Common Reference Details    ${title}    ${author}    ${year}
+    VAR    @{inputs}
+    ...    ${doi}
+    ...    ${tags}
+    FOR    ${value}    IN    @{inputs}
+        Input    ${value}
+    END
+    Run Command    new
 
 # Create Thesis References
 #    bachelor's, masters, phd

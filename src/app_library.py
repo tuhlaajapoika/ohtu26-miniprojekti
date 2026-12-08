@@ -11,6 +11,8 @@ from stub_io import StubIO
 class AppLibrary:
     """Test class for Robot Framework tests.
 
+    The repository is empty, not prepopulated with any data.
+
     Robot Framework specific: lazy-loading dependencies, by checking None valued
     variables and setting them to None in close(), so that temporary directories
     are removed between test runs.
@@ -59,7 +61,7 @@ class AppLibrary:
     def _get_app(self) -> App:
         if self._app is None:
             db_file = os.path.join(self._get_temp_dir(), self._db_file)
-            self._repository = SqliteReferenceRepository(db_file)
+            self._repository = SqliteReferenceRepository(db_file, warm_up=False)
             self._app = App(ref_repository=self._repository, io=self._io)
         return self._app
 
