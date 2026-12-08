@@ -19,9 +19,10 @@ Input Common Reference Details
     Input    ${year}
 
 Input Common Reference Details With Organization As Author
-    [Documentation]    Input common details used by all reference types.
+    [Documentation]    Input common details used by all reference types while
+    ...                setting author type to organization.
     ...                The arguments are optional and can be left empty.
-    [Arguments]    ${title}=A Robot Framework Test Reference
+    [Arguments]    ${title}=A Robot Framework Test Reference by Organization
     ...    ${author}=Robot Framework Ltd.
     ...    ${year}=2026
     Input    ${title}
@@ -30,9 +31,13 @@ Input Common Reference Details With Organization As Author
     Input    ${year}
 
 Create Article Reference
-    [Documentation]    Add an article reference with a fixed journal field.
+    [Documentation]    Add an article reference with a fixed extra fields.
     ...                The arguments are optional and can be left empty.
-    [Arguments]    ${title}    ${author}    ${year}    ${doi}=${EMPTY}    ${tags}=${EMPTY}
+    [Arguments]    ${title}=A Robot Framework Test Article
+    ...    ${author}=Robot F. Tester
+    ...    ${year}=2026
+    ...    ${doi}=${EMPTY}
+    ...    ${tags}=${EMPTY}
     Input    1
     Input Common Reference Details    ${title}    ${author}    ${year}
     VAR    @{inputs}
@@ -50,7 +55,11 @@ Create Article Reference
 Create Book Reference
     [Documentation]    Add a book reference with a fixed publisher field.
     ...                The arguments are optional and can be left empty.
-    [Arguments]    ${title}    ${author}    ${year}    ${doi}=${EMPTY}    ${tags}=${EMPTY}
+    [Arguments]    ${title}=A Robot Framework Test Book
+    ...    ${author}=Robot F. Tester
+    ...    ${year}=2026
+    ...    ${doi}=${EMPTY}
+    ...    ${tags}=${EMPTY}
     Input    2
     Input Common Reference Details    ${title}    ${author}    ${year}
     VAR    @{inputs}
@@ -65,7 +74,7 @@ Create Book Reference
 Create Prefilled Book Reference By An Organization
     [Documentation]    Create prefilled book reference with an organization as
     ...                the author.
-    [Arguments]    ${title}=A Robot Framework Test Reference
+    [Arguments]    ${title}=A Robot Framework Test Book by Organization
     ...    ${author}=Robot Framework Ltd.
     ...    ${year}=2026
     Input    2
@@ -82,7 +91,11 @@ Create Prefilled Book Reference By An Organization
 
 Create Conference Reference
     [Documentation]    Add a conference reference with a fixed proceedings field.
-    [Arguments]    ${title}    ${author}    ${year}    ${doi}=${EMPTY}    ${tags}=${EMPTY}
+    [Arguments]    ${title}=A Robot Framework Test Conference
+    ...    ${author}=Robot F. Tester
+    ...    ${year}=2026
+    ...    ${doi}=${EMPTY}
+    ...    ${tags}=${EMPTY}
     Input    3
     Input Common Reference Details    ${title}    ${author}    ${year}
     VAR    @{inputs}
@@ -96,7 +109,11 @@ Create Conference Reference
 
 Create General Reference
     [Documentation]    Add a general (misc) reference.
-    [Arguments]    ${title}    ${author}    ${year}    ${doi}=${EMPTY}    ${tags}=${EMPTY}
+    [Arguments]    ${title}=A Robot Framework Test General
+    ...    ${author}=Robot F. Tester
+    ...    ${year}=2026
+    ...    ${doi}=${EMPTY}
+    ...    ${tags}=${EMPTY}
     Input    4
     Input Common Reference Details    ${title}    ${author}    ${year}
     VAR    @{inputs}
