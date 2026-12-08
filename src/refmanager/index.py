@@ -10,7 +10,7 @@ from refmanager.exceptions import UserQuitException
 from refmanager.io.console_io import ConsoleIO
 
 
-def main() -> None:
+def main() -> None: # pylint: disable=too-many-statements
     """Function that prepares args, services and starts the main program."""
     parser = argparse.ArgumentParser(
         prog="refmanager",
@@ -110,6 +110,14 @@ def main() -> None:
         "--publication",
         help="Show only references whose journal, publisher, proceedings "
         "or institution contains this text",
+    )
+
+    # Tags ---------------------------------------------------------------------
+    cmdparser.add_parser(
+        "tags",
+        help="List all saved tags",
+        description="List all tags in use and how many references use each",
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80),
     )
 
     # Export -------------------------------------------------------------------

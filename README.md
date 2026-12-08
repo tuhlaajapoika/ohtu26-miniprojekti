@@ -30,6 +30,12 @@ uv run refmanager new --tag koodi ohjelmointi
 
 Jos `--tag`-vipua ei anna, ohjelma kysyy tagit lomakkeella (erota pilkulla). Tagit näkyvät listauksessa viitteen perässä.
 
+Kaikki käytössä olevat tagit ja niiden viitemäärät näkee komennolla:
+
+```shell
+uv run refmanager tags
+```
+
 ### Viitteiden listaus ja suodatus
 
 Listausta voi rajata hakuehdoilla:

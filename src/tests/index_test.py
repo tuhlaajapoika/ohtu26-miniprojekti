@@ -31,7 +31,7 @@ class TestIndex(unittest.TestCase):
         return app
 
     def test_main_initializes_services_and_runs_selected_command(self):
-        for command in ("new", "list", "export"):
+        for command in ("new", "list", "tags", "export"):
             console_io = Mock()
             repository = MagicMock()
             repository.__enter__.return_value = repository

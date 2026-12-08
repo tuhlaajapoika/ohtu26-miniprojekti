@@ -22,6 +22,7 @@ from refmanager.services.reference_dto_formatter import format_reference_dto
 from refmanager.services.reference_editing import edit_reference, edit_reference_doi
 from refmanager.services.reference_export_service import ReferenceExportService
 from refmanager.services.reference_listing import list_references
+from refmanager.services.tag_listing import list_tags
 
 # Reference type specific fields: (field name, prompt shown to the user)
 EXTRA_FIELDS = {
@@ -92,6 +93,8 @@ class ReferenceRunner:
                     formatter=format_reference_dto,
                     filters={**(filters or {}), "tags": tags},
                 )
+            case "tags":
+                list_tags(self.repository, self.io)
             case "export":
                 self._export_references(export_path, tags)
             case "quit":
