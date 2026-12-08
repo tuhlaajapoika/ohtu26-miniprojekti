@@ -49,6 +49,7 @@ def main() -> None:
         description="Fetch reference metadata from Crossref using a DOI",
         formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80),
     )
+
     # Delete -------------------------------------------------------------------
     cmdparser.add_parser(
         "delete",
@@ -70,6 +71,14 @@ def main() -> None:
         "--tag",
         nargs="+",
         help="Specify a tag to be updated",
+    )
+    edit_parser.add_argument(
+        "-d",
+        "--doi",
+        nargs="?",
+        const="",
+        default=None,
+        help="Edit DOI of a reference (give DOI after the flag)",
     )
 
     # List ---------------------------------------------------------------------
@@ -143,6 +152,7 @@ def main() -> None:
                     "publication": getattr(args, "publication", None),
                 },
                 tags=getattr(args, "tag", None),
+                doi_edit=bool(getattr(args, "doi", None)),
             )
 
     except KeyboardInterrupt:

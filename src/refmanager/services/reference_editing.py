@@ -10,7 +10,17 @@ from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.services.reference_dto_formatter import format_reference_dto
 
 
-def edit_reference(repository, io, extra_fields, tags: list[str] | None = None):
+def edit_reference(
+    repository,
+    io,
+    extra_fields,
+    tags: list[str] | None = None,
+    doi_edit=False,
+):
+    if doi_edit:
+        edit_reference_doi(repository, io)
+        return
+
     if tags is not None:
         _edit_matching_tag(repository, io, tags)
         return
@@ -268,3 +278,7 @@ def _prompt_tags(io, current_tags):
     if not tag_query:
         return current_tags or ""
     return normalize_tags(tag_query)
+
+
+def edit_reference_doi(repository, io):
+    io.write("in process")
