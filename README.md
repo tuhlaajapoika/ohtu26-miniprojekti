@@ -183,3 +183,7 @@ User story on valmis, kun:
 - Vähintään yksi toinen ryhmäläinen on katselmoinut muutoksen (pull request)
 - Storyn taskit on merkitty sprint backlogissa valmiiksi
 - README ja käyttöohje on päivitetty, jos toiminnallisuus muuttaa sovelluksen käyttöä
+
+### Loppuraportti
+
+[Miniprojektin loppuraportti](raportti.md)
