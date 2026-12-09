@@ -1,4 +1,3 @@
-
 from refmanager.config import DEFAULT_EXPORT_FILE
 from refmanager.services.reference_runner import ReferenceRunner
 
@@ -20,12 +19,10 @@ class App:
         export_path=DEFAULT_EXPORT_FILE,
         filters=None,
         tags=None,
-        doi_edit: bool = False,
     ):
         self.runner.run(
             command,
             export_path=export_path,
             filters=filters,
             tags=tags,
-            doi_edit=doi_edit,
         )

@@ -72,14 +72,6 @@ def main() -> None: # pylint: disable=too-many-statements
         nargs="+",
         help="Specify a tag to be updated",
     )
-    edit_parser.add_argument(
-        "-d",
-        "--doi",
-        nargs="?",
-        const="",
-        default=None,
-        help="Edit DOI of a reference (give DOI after the flag)",
-    )
 
     # List ---------------------------------------------------------------------
     list_parser = cmdparser.add_parser(
@@ -160,7 +152,6 @@ def main() -> None: # pylint: disable=too-many-statements
                     "publication": getattr(args, "publication", None),
                 },
                 tags=getattr(args, "tag", None),
-                doi_edit=bool(getattr(args, "doi", None)),
             )
 
     except KeyboardInterrupt:

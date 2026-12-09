@@ -3,11 +3,9 @@ import uuid
 from pathlib import Path
 
 from refmanager.config import DEFAULT_EXPORT_FILE
-from refmanager.exceptions import DoiNotFoundError, DoiServiceError, UserQuitException
-from refmanager.feature.doi.crossref_client import CrossrefClient
-from refmanager.feature.doi.crossref_mapper import crossref_to_dto
-from refmanager.feature.doi.doi_utils import is_valid_doi, normalize_doi
+from refmanager.exceptions import UserQuitException
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
+from refmanager.services.doi_reference_adder import DoiReferenceAdder
 from refmanager.models.reference import (
     AUTHOR_TYPE_ORGANIZATION,
     AUTHOR_TYPE_PERSON,
@@ -20,7 +18,7 @@ from refmanager.models.reference import (
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
 from refmanager.services.reference_dto_formatter import format_reference_dto
-from refmanager.services.reference_editing import edit_reference, edit_reference_doi
+from refmanager.services.reference_editing import edit_reference
 from refmanager.services.reference_export_service import ReferenceExportService
 from refmanager.services.reference_listing import list_references
 from refmanager.services.tag_listing import list_tags
@@ -71,7 +69,6 @@ class ReferenceRunner:
         export_path: str | Path = DEFAULT_EXPORT_FILE,
         filters: dict | None = None,
         tags: list[str] | None = None,
-        doi_edit: bool = False,
     ):
         match command:
             case "new":
@@ -83,10 +80,7 @@ class ReferenceRunner:
             case "delete":
                 self.delete_reference()
             case "edit":
-                if doi_edit:
-                    edit_reference_doi(self.io)
-                else:
-                    edit_reference(self.repository, self.io, EXTRA_FIELDS, tags=tags)
+                edit_reference(self.repository, self.io, EXTRA_FIELDS, tags=tags)
             case "list":
                 list_references(
                     self.repository,
@@ -107,45 +101,13 @@ class ReferenceRunner:
         return ReferenceDTO(ref_id=uuid.uuid7(), ref_type=ref_type, **details)
 
     def create_reference_from_doi(self):
-        doi = normalize_doi(self._ask("Anna DOI: "))
+        adder = DoiReferenceAdder(
+            repository=self.repository,
+            io=self.io,
+            extra_fields=EXTRA_FIELDS,
+        )
+        adder.add()
 
-        if not is_valid_doi(doi):
-            self.io.write("Virheellinen DOI. DOI on muotoa 10.1234/esimerkki.")
-            return
-        if self._doi_already_saved(doi):
-            return
-
-        try:
-            client = CrossrefClient()
-            metadata = client.fetch(doi)
-            reference = crossref_to_dto(metadata)
-        except (DoiNotFoundError, DoiServiceError, ValueError) as error:
-            self.io.write(str(error))
-            return
-        # Crossref may return the DOI in a different form than the user typed.
-        if self._doi_already_saved(reference.doi):
-            return
-        self.io.write(format_reference_dto(reference))
-
-        choice = self._ask("Tallennetaanko viite [k/e]: ").strip().lower()
-
-        if choice == "k":
-            ref_id = self.repository.save(reference)
-            self.io.write(f"Viite lisätty (ID: {ref_id})")
-        else:
-            self.io.write("Tallennus peruutettu.")
-
-    def _doi_already_saved(self, doi) -> bool:
-        """Tell the user and return True if a reference with this DOI exists."""
-        wanted = normalize_doi(doi)
-        if not wanted:
-            return False
-        for existing in self.repository.find_all():
-            if normalize_doi(existing.doi or "") == wanted:
-                self.io.write("Viite tällä DOI:lla on jo tallennettu:")
-                self.io.write(format_reference_dto(existing))
-                return True
-        return False
 
     def delete_reference(self):
         reference = self._select_reference_to_delete()

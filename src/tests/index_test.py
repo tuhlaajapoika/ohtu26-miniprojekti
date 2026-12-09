@@ -63,7 +63,6 @@ class TestIndex(unittest.TestCase):
                     "publication": None,
                 },
                 tags=None,
-                doi_edit=False,
             )
 
     def test_tags_argument_is_a_list(self):
@@ -236,7 +235,6 @@ class TestIndex(unittest.TestCase):
                 "publication": "prentice",
             },
             tags=None,
-            doi_edit=False,
         )
 
     def test_list_accepts_short_options(self):
@@ -253,7 +251,6 @@ class TestIndex(unittest.TestCase):
                 "publication": "prentice",
             },
             tags=None,
-            doi_edit=False,
         )
 
     def test_list_passes_only_given_filter_values(self):
@@ -268,7 +265,6 @@ class TestIndex(unittest.TestCase):
                 "publication": None,
             },
             tags=None,
-            doi_edit=False,
         )
 
     def test_list_rejects_non_integer_year(self):
@@ -299,5 +295,4 @@ class TestIndex(unittest.TestCase):
                 "publication": None,
             },
             tags=["python", "export"],
-            doi_edit=False,
         )

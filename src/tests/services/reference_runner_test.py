@@ -283,7 +283,7 @@ class TestExportOverwrite(unittest.TestCase):
 
 
 class TestCreateReferenceFromDoi(unittest.TestCase):
-    CLIENT = "refmanager.services.reference_runner.CrossrefClient"
+    CLIENT = "refmanager.services.doi_reference_adder.CrossrefClient"
     METADATA: ClassVar[dict] = {
         "title": ["Test article"],
         "author": [{"given": "Ada", "family": "Lovelace"}],

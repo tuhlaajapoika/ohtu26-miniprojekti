@@ -1,3 +1,4 @@
+
 import os
 from dataclasses import replace
 
@@ -16,7 +17,6 @@ def edit_reference(
     extra_fields,
     tags: list[str] | None = None,
 ):
-
     if tags is not None:
         _edit_matching_tag(repository, io, tags)
         return
@@ -24,6 +24,7 @@ def edit_reference(
     reference = _select_reference_to_edit(repository, io)
     if reference is None:
         return
+
     _when_editing_reference(repository, io, extra_fields, reference)
 
 
@@ -90,7 +91,8 @@ def _edit_matching_tag(repository, io, target_tags: list[str]):
 def _replace_tag_in_list(current_tags: list[str], target: str, replacement: str) -> str:
     target_lower = target.lower()
     updated_tags = [
-        replacement if tag.lower() == target_lower else tag for tag in current_tags
+        replacement if tag.lower() == target_lower else tag
+        for tag in current_tags
     ]
     deduped_tags = list(dict.fromkeys(updated_tags))
     return ",".join(deduped_tags)
@@ -128,7 +130,8 @@ def _when_editing_specific_tag(
 
 def _select_from_references(io, references):
     ref_options = {
-        str(number): reference for number, reference in enumerate(references, start=1)
+        str(number): reference
+        for number, reference in enumerate(references, start=1)
     }
 
     while True:
@@ -157,6 +160,13 @@ def _select_reference_to_edit(repository, io):
 
 
 def _when_editing_reference(repository, io, extra_fields, reference: ReferenceDTO):
+    updated = _edit_reference_fields(io, extra_fields, reference)
+    repository.save(updated)
+    io.write("Viite päivitetty.")
+
+
+def _edit_reference_fields(io, extra_fields, reference: ReferenceDTO):
+    """Edit reference fields and return an updated DTO without saving it."""
     io.write(f"Muokkaat viitettä: {format_reference_dto(reference)}")
     io.write("Muokkaa tai paina Enter säilyttääksesi alkuperäisen arvon. [0] peruuta")
 
@@ -179,9 +189,8 @@ def _when_editing_reference(repository, io, extra_fields, reference: ReferenceDT
         "year": year,
         "tags": tags,
     }
-    updated = _build_updated_reference(reference, updated_fields)
-    repository.save(updated)
-    io.write("Viite päivitetty.")
+
+    return _build_updated_reference(reference, updated_fields)
 
 
 def _prompt_year(io, current_year):
@@ -218,6 +227,7 @@ def _prompt_author_type(io, current_author_type):
         io.write("Virheellinen valinta.")
 
 
+
 def _prompt_extra_fields(io, extra_fields, reference: ReferenceDTO):
     updates = {}
     for field, prompt in extra_fields.get(reference.ref_type, []):
@@ -230,11 +240,8 @@ def _prompt_extra_fields(io, extra_fields, reference: ReferenceDTO):
         new_value = _check_cancel(_ask(io, prompt_text)).strip()
         updates[field] = new_value if new_value else current_value
 
-    if reference.doi and reference.doi.strip():
-        doi_query = _check_cancel(_ask(io, f"DOI [{reference.doi.strip()}]: ")).strip()
-        updates["doi"] = doi_query if doi_query else reference.doi
-    else:
-        updates["doi"] = reference.doi or ""
+    # DOI säilytetään alkuperäisenä, eikä sitä kysytä muokkauksen yhteydessä.
+    updates["doi"] = reference.doi or ""
 
     return updates
 
@@ -276,5 +283,6 @@ def _prompt_tags(io, current_tags):
     return normalize_tags(tag_query)
 
 
-def edit_reference_doi(io):
-    io.write("in process")
+def edit_fetched_reference(io, extra_fields, reference: ReferenceDTO) -> ReferenceDTO:
+    """Edit a fetched reference using the same prompts as normal editing."""
+    return _edit_reference_fields(io, extra_fields, reference)

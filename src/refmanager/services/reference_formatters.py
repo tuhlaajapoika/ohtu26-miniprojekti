@@ -30,14 +30,18 @@ class ListingReferenceFormatter:  # pylint: disable=too-few-public-methods
         _label = reference.ref_type_label if type_label is None else type_label
         text = f"[{_label}]: {format_author_list(reference.author)}. {reference.title}."
         details = self._details(reference)
-        # append details
+
         if details:
             text += " " + ", ".join(details) + ","
+
         text = f"{text} {reference.year}"
-        if reference.tags:
-            text += f" [tagit: {reference.tags.replace(',', ', ')}]"
+
         if reference.doi:
             text += f". DOI: {reference.doi}"
+
+        if reference.tags:
+            text += f" [tagit: {reference.tags.replace(',', ', ')}]"
+
         return text
 
     @staticmethod
