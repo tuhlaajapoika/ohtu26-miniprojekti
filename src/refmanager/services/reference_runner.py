@@ -5,7 +5,6 @@ from pathlib import Path
 from refmanager.config import DEFAULT_EXPORT_FILE
 from refmanager.exceptions import UserQuitException
 from refmanager.feature.export.reference_exporter import BibtexReferenceExporter
-from refmanager.services.doi_reference_adder import DoiReferenceAdder
 from refmanager.models.reference import (
     AUTHOR_TYPE_ORGANIZATION,
     AUTHOR_TYPE_PERSON,
@@ -17,6 +16,7 @@ from refmanager.models.reference import (
 )
 from refmanager.models.reference_dto import ReferenceDTO
 from refmanager.models.reference_types import REFERENCE_TYPES
+from refmanager.services.doi_reference_adder import DoiReferenceAdder
 from refmanager.services.reference_dto_formatter import format_reference_dto
 from refmanager.services.reference_editing import edit_reference
 from refmanager.services.reference_export_service import ReferenceExportService
