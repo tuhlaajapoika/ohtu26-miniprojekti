@@ -57,6 +57,7 @@ def table_exists(connection: Connection) -> bool:
 def initialize_database(connection: Connection):
     """Initialize the database with drop and create tables."""
     drop_tables(connection)
+    connection.execute("PRAGMA user_version = 0")
     create_tables(connection)
 
 

@@ -8,7 +8,11 @@ from dataclasses import fields
 from unittest.mock import Mock, patch
 
 from refmanager.config import DATABASE_FILE_TESTS
-from refmanager.db.initialize_database import create_tables, warm_up_database
+from refmanager.db.initialize_database import (
+    create_tables,
+    initialize_database,
+    warm_up_database,
+)
 from refmanager.db.sqlite_reference_repository import SqliteReferenceRepository
 from refmanager.models.reference import AUTHOR_TYPE_ORGANIZATION, AUTHOR_TYPE_PERSON
 from refmanager.models.reference_dto import ReferenceDTO
@@ -298,3 +302,12 @@ class TestSqliteReferenceRepository(unittest.TestCase):
         self.assertEqual(found.doi, "")
         self.assertEqual(found.author_type, AUTHOR_TYPE_PERSON)
         self.assertEqual(version, 4)
+
+    def test_initialize_database_resets_schema_version(self):
+        connection = self._repository.get_db_connection()
+        connection.execute("PRAGMA user_version = 4")
+
+        initialize_database(connection)
+
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        self.assertEqual(version, 0)
