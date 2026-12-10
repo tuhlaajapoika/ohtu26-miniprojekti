@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "refmanager"
-version = "0.2.0b1"
+version = "0.2.0b2"
 description = "Manage academic references with ease."
 readme = "README.md"
 authors = [

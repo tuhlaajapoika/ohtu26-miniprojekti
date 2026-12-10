@@ -1,16 +1,6 @@
 # The tag number will be created. Required.
-tag: v0.2.0b1
+tag: v0.2.0b2
 prerelease: true
-releaseNote: |
-  Initial pre-release of Refmanager.
-
-  Refmanager is a command-line tool for managing academic references. This release includes commands to create, edit, and delete references, list them, and export them to BibTeX.
-
-  A DOI import command is included, but still in development.
-
-  ## Installation
-
-  See [README.md](https://github.com/tuhlaajapoika/ohtu26-miniprojekti/tree/v0.2.0b1#ohjelman-julkaisun-asennus)
 
 # # Optional fields:
 #
