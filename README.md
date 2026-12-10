@@ -18,7 +18,20 @@ Yleistä:
 - [Kuvaus](https://ohjelmistotuotanto-jyu.github.io/speksi/)
 - [Arvosteluperusteet](https://ohjelmistotuotanto-jyu.github.io/miniprojektin_arvosteluperusteet/)
 
-## Toiminnot
+## Ohjelman toiminnot
+
+Näytä käyttöohjeet komennolla:
+
+```shell
+uv run refmanager
+# vaihtoehtoisesti
+uv run refmanager --help
+
+# tai virtuaaliympäristöä käyttäen
+source .venv/bin/activate
+refmanager
+refmanager --help
+```
 
 ### Tagit
 
@@ -101,8 +114,6 @@ uv run refmanager export --help
 refmanager export --help
 ```
 
-[Muita muistiinpanoja](/docs/development-notes.md)
-
 ## Ohjelman julkaisun asennus
 
 **Python 3.14 tai uudempi tarvitaan.** `uv` on valinnainen: ohjelman voi asentaa myös `pip`:llä suoraan ladatusta tiedostosta ja `pip` hakee tarvittavat riippuvuudet.
@@ -168,6 +179,8 @@ uv run refmanager
 # tai venv-ympäristössä
 refmanager
 ```
+
+[Muita muistiinpanoja](/docs/development-notes.md)
 
 ### Definition of Done
 
