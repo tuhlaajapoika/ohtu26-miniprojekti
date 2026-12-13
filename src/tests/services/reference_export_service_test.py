@@ -71,11 +71,12 @@ class TestReferenceExportService(unittest.TestCase):
             publisher = {Addison-Wesley}
         }
 
-        @mastersthesis{Meikäläinen2000-MyExam,
+        @mastersthesis{Meikäläinen2000-MyBach,
             author = {Meikäläinen, Maija},
-            title = {My Example Thesis},
+            title = {My Bachelor's Thesis},
             year = {2000},
-            school = {University of Jyväskylä}
+            school = {University of Jyväskylä},
+            type = {Bachelor's thesis}
         }
 
         @misc{Meikäläinen2000-Master,

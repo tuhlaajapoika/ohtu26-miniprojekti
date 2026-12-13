@@ -159,10 +159,11 @@ def warm_up_database(connection: Connection) -> int:
         ReferenceDTO(
             ref_id=uuid7(),
             ref_type=Thesis.ref_type_label,
-            title="My Example Thesis",
+            title="My Bachelor's Thesis",
             author="Maija Meikäläinen",
             year=2000,
             institution="University of Jyväskylä",
+            thesis_type="Kandidaatin tutkielma",
             tags="example,sample",
         ),
         ReferenceDTO(
