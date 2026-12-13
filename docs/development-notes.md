@@ -23,7 +23,7 @@ or with `pytest-cov`:
 
 ```shell
 # uses coverage.py
-pytest --cov=src --cov-branch --cov-report=html src
+pytest --cov=src --cov-branch --cov-report=html --cov-report=term src
 # for both html and xml reports, use: --cov-report=html --cov-report=xml
 ```
 
