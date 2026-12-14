@@ -4,6 +4,7 @@ import sqlite3
 import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from importlib.metadata import version
 from io import StringIO
 from unittest.mock import MagicMock, Mock, patch
 
@@ -101,10 +102,10 @@ class TestIndex(unittest.TestCase):
         help_usage_positional_args = (
             "positional arguments:",
             "COMMAND",
-            "new       Create a new reference",
-            "list      List all references",
-            "export    Export references to BibTex format",
-            "quit      Quit the program",
+            "new          Create a new reference",
+            "list         List all references",
+            "export       Export references to BibTex format",
+            "quit         Quit the program",
         )
         output = StringIO()
         with patch.object(sys, "argv", ["refmanager"]), redirect_stdout(output):
@@ -112,6 +113,18 @@ class TestIndex(unittest.TestCase):
 
         for line in help_usage_positional_args:
             self.assertIn(line, output.getvalue())
+
+    def test_main_displays_version_and_exits(self):
+        output = StringIO()
+        with (
+            patch.object(sys, "argv", ["refmanager", "--version"]),
+            redirect_stdout(output),
+            self.assertRaises(SystemExit) as context,
+        ):
+            index.main()
+
+        self.assertEqual(context.exception.code, 0)
+        self.assertEqual(output.getvalue(), f"refmanager v{version('refmanager')}\n")
 
     def test_main_rejects_unknown_command(self):
         with (

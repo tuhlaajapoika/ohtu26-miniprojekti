@@ -2,6 +2,7 @@ import argparse
 import os
 import sqlite3
 import sys
+from importlib.metadata import version
 
 from refmanager.app import App
 from refmanager.config import DATABASE_FILE, DEFAULT_EXPORT_FILE
@@ -10,12 +11,18 @@ from refmanager.exceptions import UserQuitException
 from refmanager.io.console_io import ConsoleIO
 
 
-def main() -> None: # pylint: disable=too-many-statements
+def main() -> None:  # pylint: disable=too-many-statements
     """Function that prepares args, services and starts the main program."""
     parser = argparse.ArgumentParser(
         prog="refmanager",
         description="Manage academic references with ease",
         formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80),
+    )
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"%(prog)s v{version('refmanager')}",
     )
 
     cmdparser = parser.add_subparsers(
