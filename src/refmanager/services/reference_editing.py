@@ -79,13 +79,7 @@ def _edit_matching_tag(repository, io, target_tags: list[str]):
     target = _prompt_existing_tag(repository, io, initial_target)
 
     matching_refs = _find_references_with_tag(repository, target)
-    if len(matching_refs) == 1:
-        _when_editing_specific_tag(repository, io, matching_refs[0], target)
-        return
-
-    reference = _select_from_references(io, matching_refs)
-    if reference is not None:
-        _when_editing_specific_tag(repository, io, reference, target)
+    _when_editing_matching_tag(repository, io, matching_refs, target)
 
 
 def _replace_tag_in_list(current_tags: list[str], target: str, replacement: str) -> str:
@@ -98,17 +92,12 @@ def _replace_tag_in_list(current_tags: list[str], target: str, replacement: str)
     return ",".join(deduped_tags)
 
 
-def _when_editing_specific_tag(
+def _when_editing_matching_tag(
     repository,
     io,
-    reference: ReferenceDTO,
+    references: list[ReferenceDTO],
     target: str,
 ):
-    current_tags = _split_tags(reference.tags)
-    if not any(tag.lower() == target.lower() for tag in current_tags):
-        io.write(f"Tagia '{target}' ei löytynyt viitteeltä.")
-        return
-
     io.write(f"Muokkaat tagia '{target}'")
     new_value = _check_cancel(
         _ask(io, "Muokkaa tagia. Enter säilyttää, [0] peruuttaa: ")
@@ -122,9 +111,11 @@ def _when_editing_specific_tag(
         io.write("Virheellinen tagi.")
         return
 
-    updated_tags_str = _replace_tag_in_list(current_tags, target, replacement)
-    updated = _build_updated_reference(reference, {"tags": updated_tags_str})
-    repository.save(updated)
+    for reference in references:
+        current_tags = _split_tags(reference.tags)
+        updated_tags_str = _replace_tag_in_list(current_tags, target, replacement)
+        updated = _build_updated_reference(reference, {"tags": updated_tags_str})
+        repository.save(updated)
     io.write("Tagi päivitetty.")
 
 

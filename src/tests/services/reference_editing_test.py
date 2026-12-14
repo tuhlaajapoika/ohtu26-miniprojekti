@@ -400,7 +400,7 @@ class TestEditReferenceTags(unittest.TestCase):
         self.assertEqual(repo.saved, [])
         self.assertIn("Ei muutoksia.", io.outputs)
 
-    def test_edit_specific_tag_when_multiple_references_match(self):
+    def test_edit_specific_tag_updates_all_matching_references(self):
         first = replace(
             make_fake_ref(ref_id="1", author="Tekijä A", year=2020, title="Eka"),
             tags="koodaus,a",
@@ -410,13 +410,13 @@ class TestEditReferenceTags(unittest.TestCase):
             tags="koodaus,b",
         )
         repo = FakeRepository([first, second])
-        io = StubIO(["2", "rust"])
+        io = StubIO(["rust"])
 
         edit_reference(repo, io, EXTRA_FIELDS, tags=["koodaus"])
 
-        self.assertEqual(len(repo.saved), 1)
-        self.assertEqual(repo.saved[0].ref_id, "2")
-        self.assertEqual(repo.saved[0].tags, "rust,b")
+        self.assertEqual(len(repo.saved), 2)
+        self.assertEqual([ref.ref_id for ref in repo.saved], ["1", "2"])
+        self.assertEqual([ref.tags for ref in repo.saved], ["rust,a", "rust,b"])
 
     def test_edit_specific_tag_not_found_cancels_cleanly_on_zero(self):
         original = replace(
@@ -487,6 +487,45 @@ class TestEditReferenceTags(unittest.TestCase):
                 self.assertEqual(refs[id_second].tags, "python,coding")
                 self.assertEqual(refs[id_second].title, "Koodauskirja")
 
+    def test_cli_edit_tag_updates_all_matching_sqlite_references(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = str(Path(tmpdir) / "shared_tag_edit.db")
+            id_first = uuid.UUID("01950000-0000-7000-8000-000000000031")
+            id_second = uuid.UUID("01950000-0000-7000-8000-000000000032")
+            first = replace(
+                make_fake_ref(
+                    ref_id=id_first, author="JYU", year=2010, title="Konferenssi"
+                ),
+                tags="jyu,koodaus",
+            )
+            second = replace(
+                make_fake_ref(
+                    ref_id=id_second,
+                    author="Kimmo Järvi",
+                    year=2020,
+                    title="Koodauskirja",
+                ),
+                tags="koodaus,coding",
+            )
+
+            with SqliteReferenceRepository(db_file=db_path, warm_up=False) as repo:
+                repo.save(first)
+                repo.save(second)
+
+            edit_io = StubIO(["python"])
+            with (
+                patch("refmanager.index.DATABASE_FILE", db_path),
+                patch("refmanager.index.ConsoleIO", return_value=edit_io),
+                patch("sys.argv", ["refmanager", "edit", "--tag", "koodaus"]),
+            ):
+                main()
+
+            with SqliteReferenceRepository(db_file=db_path, warm_up=False) as repo:
+                refs = {ref.ref_id: ref for ref in repo.find_all()}
+                self.assertEqual(refs[id_first].tags, "jyu,python")
+                self.assertEqual(refs[id_second].tags, "python,coding")
+                self.assertEqual(len(refs), 2)
+
     def test_retries_when_tag_not_found_and_lists_saved_tags(self):
         ref1 = replace(
             make_fake_ref(ref_id="1", author="Tekijä", year=2020, title="Otsikko 1"),
@@ -497,14 +536,17 @@ class TestEditReferenceTags(unittest.TestCase):
             tags="konferenssi,Python",
         )
         repo = FakeRepository([ref1, ref2])
-        io = StubIO(["python", "1", "ohjelmointi"])
+        io = StubIO(["python", "ohjelmointi"])
 
         edit_reference(repo, io, EXTRA_FIELDS, tags=["pytho"])
 
         output_text = "\n".join(io.outputs)
         self.assertIn("Tagia 'pytho' ei löytynyt.", output_text)
         self.assertIn("jyu, python, konferenssi", output_text)
-        self.assertEqual(repo.saved[0].tags, "jyu,ohjelmointi")
+        self.assertEqual(
+            [ref.tags for ref in repo.saved],
+            ["jyu,ohjelmointi", "konferenssi,ohjelmointi"],
+        )
 
     def test_cancels_retry_loop_with_zero(self):
         ref = replace(
